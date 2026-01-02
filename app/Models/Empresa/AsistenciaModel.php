@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Models\Empresa;
+
+use CodeIgniter\Model;
+use CodeIgniter\Database\BaseConnection;
+
+class AsistenciaModel extends Model
+{
+    protected $table = 'asistencia';
+    protected $primaryKey = 'id';
+    protected $allowedFields = [
+        'empleado_dni',
+        'fechahora_registro',
+        'tipo_evento',
+        'ip_registro',
+        'latitud',
+        'longitud',
+        'firma_path',
+        'estado',
+        'user_created',
+        'user_update'
+    ];
+
+    protected $useTimestamps = true;
+    protected $createdField  = 'created_at';
+    protected $updatedField  = 'update_at';
+
+    protected $dbConnection;
+
+    public function setDBConnection(BaseConnection $db)
+    {
+        $this->db = $db;
+        return $this;
+    }
+
+    // Último evento del día
+    public function ultimoEventoHoy(string $dni)
+    {
+        return $this->select('fechahora_registro, tipo_evento')
+            ->where('empleado_dni', $dni)
+            ->where('DATE(fechahora_registro)', date('Y-m-d'))
+            ->orderBy('fechahora_registro', 'DESC')
+            ->first();
+    }
+    /**
+     * Proceso de asistencia (entrada/salida) con firma
+     */
+    public function procesoAsistencia(string $nickname)
+    {
+        return $this->select('asistencia.tipo_evento, asistencia.firma_path')
+            ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
+            ->where('empleado.nickname', $nickname)
+            ->where('DATE(asistencia.fechahora_registro)', date('Y-m-d'))
+            ->orderBy('asistencia.fechahora_registro', 'DESC')
+            ->limit(2)
+            ->get()
+            ->getResultArray();
+    }
+    /*************************************************************
+     * Registros (entrada y salida) del día actual de un empleado
+     */
+    public function registrosEmpleadoHoy(string $dni)
+    {
+        return $this->select('fechahora_registro, tipo_evento')
+            ->where('empleado_dni', $dni)
+            ->where('DATE(fechahora_registro)', date('Y-m-d'))
+            ->orderBy('fechahora_registro', 'DESC')
+            ->limit(2)
+            ->get()
+            ->getResultArray();
+    }
+    /**
+     * Función para registrar un nuevo evento de asistencia
+     *************************************************************/
+
+    // public function registrar(array $data)
+    // {
+    //     $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, user_created)
+    //             VALUES(:empleado_dni:, :fechahora_registro:, :tipo_evento:, :user_created:)";
+    //     $this->db->query($sql, $data);
+    //     return $this->db->affectedRows() > 0;
+    // }
+
+    public function registrarConFirma(array $data)
+    {
+        $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, firma_path, user_created)
+                VALUES(:empleado_dni:, :fechahora_registro:, :tipo_evento:, :firma_path:, :user_created:)";
+        $this->db->query($sql, $data);
+        return $this->db->affectedRows() > 0;
+    }
+}
