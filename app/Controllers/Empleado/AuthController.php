@@ -13,7 +13,7 @@ use App\Libraries\Mailer;
 
 class AuthController extends BaseController
 {
-    protected $helpers = ['form'];
+    protected $helpers = ['form', 'empresa_url'];
     /**
      * Generador de código de acceso
      */
@@ -195,7 +195,7 @@ class AuthController extends BaseController
         $empresa = $empresaModel->getEmpresaActiva($ruc);
 
         if (!$empresa) {
-            return redirect()->to('/login');
+            return redirect()->to(empresa_url('/login'));
         }
 
         // 2️⃣ Conectar a DB de la empresa
@@ -246,8 +246,7 @@ class AuthController extends BaseController
             'proceso_asistencia' => $proceso,
             'isLoggedIn'  => true
         ]);
-
-        return redirect()->to('/empleado/dashboard');
+        return redirect()->to(empresa_url('/empleado/dashboard'));
     }
     /**
      * Procesa el login EMPLEADO
@@ -258,7 +257,7 @@ class AuthController extends BaseController
         return match ($metodo) {
             'credenciales' => $this->loginCredenciales(),
             'email'        => $this->loginEmail(),
-            default        => redirect()->to('login')->with('error', 'Método no válido')
+            default        => redirect()->to(empresa_url('login'))->with('error', 'Método no válido')
         };
     }
 

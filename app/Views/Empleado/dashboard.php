@@ -15,20 +15,20 @@
 
     <!-- Icons. Uncomment required icon fonts -->
     <!-- <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css"> -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/fonts/boxicons.css') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/fonts/boxicons.css') ?>">
 
     <!-- Core CSS -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/core') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/theme-default') ?>" class="template-customizer-theme-css">
-    <link rel="stylesheet" href="<?= base_url('assets/css/demo') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/core') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/theme-default') ?>" class="template-customizer-theme-css">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/demo') ?>">
 
     <!-- Vendors CSS -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
 
     <!-- Page CSS -->
 
     <!-- Helpers -->
-    <script src="<?= base_url('assets/js/helpers') ?>"></script>
+    <script src="<?= empresa_url('assets/js/helpers') ?>"></script>
     <style type="text/css">
         .layout-menu-fixed .layout-navbar-full .layout-menu,
         .layout-page {
@@ -121,7 +121,7 @@
                                         <div class="dropdown-divider"></div>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="<?= base_url('empleado/logout') ?>">
+                                        <a class="dropdown-item" href="<?= empresa_url('empleado/logout') ?>">
                                             <i class="bx bx-power-off me-2"></i>
                                             <span class="align-middle">Cerrar sesión</span>
                                         </a>
@@ -226,13 +226,13 @@
     </div>
     <!-- / Layout wrapper -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="<?= base_url('assets/js/libs/jquery/jquery') ?>"></script>
-    <script src="<?= base_url('assets/js/libs/popper/popper') ?>"></script>
-    <script src="<?= base_url('assets/js/bootstrap') ?>"></script>
-    <script src="<?= base_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar') ?>"></script>
-    <script src="<?= base_url('assets/js/menu') ?>"></script>
-    <script src="<?= base_url('assets/js/main') ?>"></script>
-    <script src="<?= base_url('assets/js/personalized/script') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/jquery/jquery') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/popper/popper') ?>"></script>
+    <script src="<?= empresa_url('assets/js/bootstrap') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar') ?>"></script>
+    <script src="<?= empresa_url('assets/js/menu') ?>"></script>
+    <script src="<?= empresa_url('assets/js/main') ?>"></script>
+    <script src="<?= empresa_url('assets/js/personalized/script') ?>"></script>
 </body>
 
 </html>

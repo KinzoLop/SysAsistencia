@@ -18,17 +18,17 @@
     <!-- <link rel="stylesheet" href="../assets/vendor/fonts/boxicons.css"> -->
 
     <!-- Core CSS -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/core') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/theme-default') ?>" class="template-customizer-theme-css">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/core.css') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/theme-default.css') ?>" class="template-customizer-theme-css">
 
     <!-- Vendors CSS -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/libs/perfect-scrollbar/perfect-scrollbar') ?>">
+    <link rel="stylesheet" href=<?= empresa_url('assets/css/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
 
     <!-- Page CSS -->
     <!-- Page -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/pages/page-auth') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/pages/page-auth.css') ?>">
     <!-- Helpers -->
-    <script src="<?= base_url('assets/js/helpers') ?>"></script>
+    <script src="<?= empresa_url('assets/js/helpers.js') ?>"></script>
     <style type="text/css">
         .layout-menu-fixed .layout-navbar-full .layout-menu,
         .layout-page {
@@ -133,13 +133,13 @@
         </div>
     </div>
 
-    <script src="<?= base_url('assets/js/libs/jquery/jquery') ?>"></script>
-    <script src="<?= base_url('assets/js/libs/popper/popper') ?>"></script>
-    <script src="<?= base_url('assets/js/bootstrap') ?>"></script>
-    <!-- <script src="<?= base_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar') ?>"></script> -->
-    <script src="<?= base_url('assets/js/menu') ?>"></script>
-    <script src="<?= base_url('assets/js/main') ?>"></script>
-    <script src="<?= base_url('assets/js/personalized/login_script') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/jquery/jquery.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/popper/popper.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/bootstrap.js') ?>"></script>
+    <!-- <script <?= empresa_url('src="assets/js/libs/perfect-scrollbar/perfect-scrollbar.js') ?>"></script> -->
+    <script src="<?= empresa_url('assets/js/menu.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/main.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/personalized/login_script.js') ?>"></script>
 </body>
 
 </html>
