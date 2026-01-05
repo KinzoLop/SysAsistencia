@@ -35,11 +35,12 @@ $routes->group('empleado', function ($routes) {
  * PANEL ADMINISTRADOR
  ************************/
 // Login
-$routes->post('admin/login', 'Admin\AuthController::attemptLogin');
-$routes->get('admin/logout', 'Admin\AuthController::logout');
+$routes->post('admin/login', 'Administrador\AuthController::attemptLogin');
+$routes->get('admin/logout', 'Administrador\AuthController::logout');
 // Menú de la página principal
-$routes->group('admin', ['filter' => 'AuthAdmin'], function ($routes) {
-    $routes->get('dashboard', 'Admin\DashboardController::index');
-    $routes->get('usuarios', 'Admin\UsuariosController::index');
-    $routes->get('empleados', 'Admin\EmpleadosController::index');
+$routes->group('Portal', ['filter' => 'AuthAdmin'], function ($routes) {
+    $routes->get('dashboard', 'Administrador\DashboardController::index');
+    $routes->get('usuarios', 'Administrador\UsuariosController::index');
+    $routes->get('empleados', 'Administrador\EmpleadosController::index');
+    $routes->get('asistencias', 'Administrador\EmpleadosController::registroAsistencia');
 });

@@ -61,8 +61,8 @@
             <div class="dropdown-divider"></div>
         </li>
         <!-- Dashboard -->
-        <li class="menu-item <?= current_url() == base_url('admin/dashboard') ? "active" : "" ?>">
-            <a href="<?= base_url('admin/dashboard') ?>" class="menu-link">
+        <li class="menu-item <?= current_url() == empresa_url('Portal/dashboard') ? "active" : "" ?>">
+            <a href="<?= empresa_url('Portal/dashboard') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-home-circle"></i>
                 <div data-i18n="Analytics">Dashboard</div>
             </a>
@@ -76,16 +76,16 @@
         </li>
         <!-- Reportes -->
         <!-- <li class="menu-item active open"> -->
-        <li class="menu-item">
+        <li class="menu-item <?= current_url() == empresa_url('Portal/reporte') ? "active open" : "" ?>">
             <a href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-detail"></i>
                 <div data-i18n="User interface">Reportes</div>
             </a>
             <ul class="menu-sub">
                 <!-- <li class="menu-item active"> -->
-                <li class="menu-item">
-                    <a href="layouts-without-menu.html" class="menu-link">
-                        <div data-i18n="Without menu">Without menu</div>
+                <li class="menu-item <?= current_url() == empresa_url('Portal/reporte') ? "active" : "" ?>">
+                    <a href="<?= empresa_url('Portal/reporte') ?>" class="menu-link">
+                        <div data-i18n="Without menu">Asistencia</div>
                     </a>
                 </li>
                 <li class="menu-item">
@@ -110,18 +110,18 @@
                 </li>
             </ul>
         </li>
-        <!-- Usuarios -->
-        <li class="menu-item <?= current_url() == base_url('admin/usuarios') ? "active" : "" ?>">
-            <a href="<?= base_url('admin/usuarios') ?>" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-group"></i>
-                <div data-i18n="Basic">Usuarios</div>
-            </a>
-        </li>
         <!-- Empleados -->
-        <li class="menu-item">
-            <a href="<?= base_url('admin/empleados') ?>" class="menu-link">
+        <li class="menu-item <?= current_url() == empresa_url('Portal/empleados') ? "active" : "" ?>">
+            <a href="<?= empresa_url('Portal/empleados') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-group"></i>
                 <div data-i18n="Basic">Empleados</div>
+            </a>
+        </li>
+        <!-- Usuarios -->
+        <li class="menu-item <?= current_url() == empresa_url('Portal/usuarios') ? "active" : "" ?>">
+            <a href="<?= empresa_url('Portal/usuarios') ?>" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-group"></i>
+                <div data-i18n="Basic">Usuarios</div>
             </a>
         </li>
     </ul>
