@@ -35,6 +35,7 @@ class AuthController extends BaseController
         session()->set('empresa_contexto', [
             'ruc' => $empresa['ruc'],
             'subdominio' => $empresa['subdominio'],
+            'logo' => $empresa['logo']
         ]);
 
         $metodos = $metodoModel->getMetodosActivos($empresa['ruc']);

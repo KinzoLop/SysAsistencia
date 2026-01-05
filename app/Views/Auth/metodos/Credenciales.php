@@ -2,9 +2,9 @@
     <div class="card-body">
         <!-- Logo -->
         <div class="app-brand justify-content-center">
-            <a href="index.html" class="app-brand-link gap-2">
+            <a href="index.html" class="app-brand-link gap-2" style="display: flex;flex-direction: column;">
                 <span class="app-brand-logo demo">
-                    Logo/imagen/svg
+                    <img src="<?= empresa_url($logo) ?>" alt="<?= esc($nombre_empresa) ?>">
                 </span>
                 <span class="app-brand-text demo text-body fw-bolder">
                     <?= esc($nombre_empresa) ?>

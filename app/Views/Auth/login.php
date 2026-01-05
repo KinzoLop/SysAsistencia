@@ -56,9 +56,9 @@
         <div class="authentication-wrapper authentication-basic container-p-y">
             <div class="authentication-inner">
 
-                <?php if (!empty(esc($logo))): ?>
-                    <img src="<?= base_url('uploads/' . esc($logo)) ?>" alt="Logo">
-                <?php endif; ?>
+                <!-- <?php if (!empty(esc($logo))): ?>
+                    <img src="<?= empresa_url($logo) ?>" alt="Logo">
+                <?php endif; ?> -->
 
                 <div class="demo-inline-spacing mt-3">
                     <div class="list-group list-group-horizontal-sm text-sm-center" style="background: #fff; font-weight: 600;">
@@ -79,9 +79,9 @@
                                 <div class="card-body">
                                     <!-- Logo -->
                                     <div class="app-brand justify-content-center">
-                                        <a href="index.html" class="app-brand-link gap-2">
+                                        <a href="#" class="app-brand-link gap-2" style="display: flex;flex-direction: column;">
                                             <span class="app-brand-logo demo">
-                                                Logo/imagen/svg
+                                                <img src="<?= empresa_url($logo) ?>" alt="<?= esc($nombre_empresa) ?>">
                                             </span>
                                             <span class="app-brand-text demo text-body fw-bolder">
                                                 <?= esc($nombre_empresa) ?>
@@ -91,7 +91,7 @@
                                     <!-- /Logo -->
                                     <h4 class="mb-2">Administración de asistencia</h4>
                                     <p class="mb-4">Accede con tus credenciales para gestionar la asistencia del personal</p>
-                                    <form id="formAuthentication" class="mb-3" action="<?= base_url('admin/login') ?>" method="POST">
+                                    <form id="formAuthentication" class="mb-3" action="<?= empresa_url('admin/login') ?>" method="POST">
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Email</label>
                                             <input type="text" class="form-control" id="email" name="email" placeholder="Ingresa tu email" autofocus="">
