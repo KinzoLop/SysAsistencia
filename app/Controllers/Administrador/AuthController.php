@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers\Admin;
+namespace App\Controllers\Administrador;
 
 use App\Controllers\BaseController;
 use App\Models\Master\UsuarioAdminModel;
@@ -44,14 +44,12 @@ class AuthController extends BaseController
             'isLoggedIn'   => true
         ]);
 
-        return redirect()->to('/admin/dashboard');
+        return redirect()->to('Portal/dashboard');
     }
 
     public function logout()
     {
-        $subdominio = session()->get('empresa_contexto.subdominio');
         session()->destroy();
-        // return redirect()->to('/login?empresa=' . $subdominio);
         return redirect()->to('login');
     }
 }
