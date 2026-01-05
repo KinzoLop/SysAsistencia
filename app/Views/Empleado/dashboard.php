@@ -155,7 +155,7 @@
                                                 🕘 ENTRADA
                                             </button>
                                             <span id="span_entrada" class="w-50" style="align-self: center;text-align: right;font-size: 1rem;font-weight: 500;">
-                                                <?= isset($date_entrada) ? (new DateTime($date_entrada))->format('h:i a') : '— — : — —' ?>
+                                                <?= isset($date_entrada) ? (new DateTime($date_entrada))->format('d/m/Y, h:i a') : '— — : — —' ?>
                                             </span>
                                         </div>
                                         <div id="salida" class="d-flex">
@@ -163,7 +163,7 @@
                                                 🕘 SALIDA
                                             </button>
                                             <span id="span_salida" class="w-50" style="align-self: center;text-align: right;font-size: 1rem;font-weight: 500;">
-                                                <?= isset($date_salida) ? (new DateTime($date_salida))->format('h:i a') : '— — : — —' ?>
+                                                <?= isset($date_salida) ? (new DateTime($date_salida))->format('d/m/Y, h:i a') : '— — : — —' ?>
                                             </span>
                                         </div>
                                     </div>

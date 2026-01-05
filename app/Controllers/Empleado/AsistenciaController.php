@@ -64,7 +64,9 @@ class AsistenciaController extends BaseController
         $db = $this->conectarDBEmpresa();
         $AsistenciaModel = new AsistenciaModel();
         $AsistenciaModel->setDBConnection($db);
-        $ultimoEvento = $AsistenciaModel->ultimoEventoHoy($dni);
+
+        // $ultimoEvento = $AsistenciaModel->ultimoEventoHoy($dni);
+        $ultimoEvento = $AsistenciaModel->ultimoEvento($dni);
 
         $evento = 'entrada';
         if ($ultimoEvento && $ultimoEvento['tipo_evento'] === 'entrada') {
@@ -80,18 +82,12 @@ class AsistenciaController extends BaseController
 
             // 🔹 Directorio por empleado
             $directorio = WRITEPATH . 'firmas/' . $dni;
-
-            // if (!is_dir(WRITEPATH . 'firmas')) {
-            //     mkdir(WRITEPATH . 'firmas', 0755, true);
-            // }
             if (!is_dir($directorio)) {
                 mkdir($directorio, 0755, true);
             }
 
             $nombreArchivo = 'firma_' . $dni . '_' . date('Y-m-d') . '.png';
-            // $ruta = WRITEPATH . 'firmas/' . $nombreArchivo;
             $ruta = $directorio . '/' . $nombreArchivo;
-
             // 🔹 Guardar archivo
             file_put_contents($ruta, $firmaBinary);
 
@@ -111,6 +107,7 @@ class AsistenciaController extends BaseController
         return $this->response->setJSON([
             'ok'    => true,
             'tipo'  => $evento,
+            'fecha_hora' => date('d/m/Y, h:i a'),
             'hora'  => date('h:i a'),
             'cerrar_sesion' => ($evento === 'salida') ? true : false
         ]);

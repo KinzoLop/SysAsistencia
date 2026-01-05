@@ -33,7 +33,16 @@ class AsistenciaModel extends Model
         $this->db = $db;
         return $this;
     }
-
+    /**
+     * Último evento registrado
+     */
+    public function ultimoEvento(string $dni)
+    {
+        return $this->select('fechahora_registro, tipo_evento')
+            ->where('empleado_dni', $dni)
+            ->orderBy('fechahora_registro', 'DESC')
+            ->first();
+    }
     // Último evento del día
     public function ultimoEventoHoy(string $dni)
     {

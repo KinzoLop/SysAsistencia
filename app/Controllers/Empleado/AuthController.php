@@ -235,7 +235,7 @@ class AuthController extends BaseController
         $proceso = 'incompleto';
         if ($cantidadEventos > 1 && $registroFirma != null) {
             $proceso = 'completo';
-            return redirect()->back()->with('procesoAsistencia', $proceso);
+            // return redirect()->back()->with('procesoAsistencia', $proceso);
         }
 
         // 4️⃣ Guardar sesión

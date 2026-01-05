@@ -59,7 +59,7 @@ $(document).ready(function () {
                 if (data.tipo === 'entrada') {
                     btnEntrada.disabled = true;
                     btnSalida.disabled = false;
-                    spanEntrada.innerText = data.hora;
+                    spanEntrada.innerText = data.fecha_hora;
 
                     Swal.fire({
                         icon: 'success',
@@ -71,7 +71,7 @@ $(document).ready(function () {
                 }
                 if (data.tipo === 'salida' && data.cerrar_sesion) {
                     btnSalida.disabled = true;
-                    spanSalida.innerText = data.hora;
+                    spanSalida.innerText = data.fecha_hora;
 
                     canvas.classList.add('firma-bloqueada');
                     btnLimpiarFirma.disabled = true;
