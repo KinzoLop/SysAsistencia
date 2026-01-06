@@ -86,13 +86,13 @@ class AsistenciaController extends BaseController
                 mkdir($directorio, 0755, true);
             }
 
-            $nombreArchivo = 'firma_' . $dni . '_' . date('Y-m-d') . '.png';
+            $nombreArchivo = 'firma_' . $dni . '_' . date('d.m.Y') . '_' . strtotime('now') . '.png';
             $ruta = $directorio . '/' . $nombreArchivo;
             // 🔹 Guardar archivo
             file_put_contents($ruta, $firmaBinary);
 
             // Ruta relativa que guardas en BD
-            $firmaPath = 'writable/firmas/' . $dni . '/' . $nombreArchivo;
+            $firmaPath = $dni . '/' . $nombreArchivo;
         }
 
         $fechaHora = date('Y-m-d H:i:s');

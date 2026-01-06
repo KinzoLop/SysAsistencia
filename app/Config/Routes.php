@@ -44,3 +44,4 @@ $routes->group('Portal', ['filter' => 'AuthAdmin'], function ($routes) {
     $routes->get('empleados', 'Administrador\EmpleadosController::index');
     $routes->get('asistencias', 'Administrador\EmpleadosController::registroAsistencia');
 });
+$routes->get('firma/(:segment)/(:any)', 'Administrador\EmpleadosController::verImg/$1/$2');

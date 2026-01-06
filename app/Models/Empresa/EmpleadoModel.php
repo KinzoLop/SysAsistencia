@@ -34,4 +34,22 @@ class EmpleadoModel extends Model
         $this->db = $db;
         return $this;
     }
+    /**
+     * Select Área
+     */
+    public function selectArea()
+    {
+        return $this->select('area as nombre')
+            ->get()
+            ->getResultArray();
+    }
+    /**
+     * Select Nombre completo de trabajador
+     */
+    public function selectTrabajador()
+    {
+        return $this->select('CONCAT(nombres, " ", apellidos) as nombre')
+            ->get()
+            ->getResultArray();
+    }
 }
