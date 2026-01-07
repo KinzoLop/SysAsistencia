@@ -43,7 +43,7 @@
                     </a> -->
                 </div>
                 <div class="input-group input-group-merge">
-                    <input type="Cre_password" id="Cre_password" class="form-control" name="Cre_password" placeholder="Contraseña" aria-describedby="Cre_password">
+                    <input type="password" id="Cre_password" class="form-control" name="Cre_password" placeholder="Contraseña" aria-describedby="Cre_password">
                     <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
                 </div>
             </div>
@@ -57,11 +57,10 @@
                 <button class="btn btn-primary d-grid w-100" type="submit">Inicio de sesión</button>
             </div>
         </form>
-        <!-- <p class="text-center">
-            <span>New on our platform?</span>
-            <a href="auth-register-basic.html">
-                <span>Create an account</span>
+        <p class="text-center">
+            <a href="<?= empresa_url('recovery') ?>">
+                <span>¿Olvidaste tu contraseña?</span>
             </a>
-        </p> -->
+        </p>
     </div>
 </div>

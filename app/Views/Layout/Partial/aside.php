@@ -2,7 +2,7 @@
     <div class="app-brand demo" style="justify-content: center;">
         <a href="#" class="app-brand-link">
             <span class="app-brand-logo demo">
-                <img src="<?= empresa_url(session()->get('empresa_contexto.logo')) ?>" alt="<?= session()->get('auth.razon_social') ?>">
+                <img src="<?= empresa_url(session()->get('empresa_contexto.logo') ?? '') ?>" alt="<?= session()->get('auth.razon_social') ?>">
             </span>
             <span class="app-brand-text demo menu-text fw-bolder ms-2">
             </span>

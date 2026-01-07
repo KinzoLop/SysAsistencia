@@ -2855,7 +2855,7 @@ textarea.form-control-lg {
 .dropend,
 .dropdown,
 .dropstart {
-  position: relative;
+  /* position: relative; */
 }
 
 .dropdown-toggle {
