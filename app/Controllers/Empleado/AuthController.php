@@ -13,6 +13,22 @@ use App\Libraries\Mailer;
 
 class AuthController extends BaseController
 {
+    private function conectarDBEmpresa()
+    {
+        $empresaRuc = session('empresa_contexto.ruc');
+
+        $empresaModel = new EmpresaModel();
+        $empresa = $empresaModel->getEmpresaActiva($empresaRuc);
+
+        $conexionService = new ConexionEmpresaService();
+        return $conexionService->conectar([
+            'hostname' => $empresa['db_host'],
+            'database' => $empresa['db_name'],
+            'username' => $empresa['db_user'],
+            'password' => $empresa['db_pass'],
+            'port'     => $empresa['db_port'],
+        ]);
+    }
     protected $helpers = ['form', 'empresa_url'];
     /**
      * Generador de código de acceso
@@ -265,5 +281,83 @@ class AuthController extends BaseController
     {
         session()->destroy();
         return redirect()->to('login');
+    }
+
+    public function recovery()
+    {
+        $db = $this->conectarDBEmpresa();
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+
+        if ($this->request->getPost()) {
+            $nickname = $this->request->getPost('recovery_nickname');
+            $email = $this->request->getPost('recovery_email');
+            $pssword = $this->request->getPost('recovery_password');
+            $confir_pssword = $this->request->getPost('recovery__repeat_password');
+
+            $validacion = $this->validate([
+                'recovery_nickname' => [
+                    'rules' => 'required',
+                    'errors' => [
+                        'required' => 'Nickname obligatorio',
+                    ]
+                ],
+                'recovery_email' => [
+                    'rules' => 'required',
+                    'errors' => [
+                        'required' => 'Email obligatorio',
+                        'valid_email' => 'El email ingresaso es inválido'
+                    ]
+                ],
+                'recovery_password' => [
+                    'rules' => 'required',
+                    'errors' => [
+                        'required' => 'Nueva contraseña es obligatorio',
+                    ]
+                ],
+                'recovery_repeat_password' => [
+                    'rules' => 'matches[recovery_password]',
+                    'errors' => [
+                        'matches' => 'Las contraseñas no coinciden',
+                    ]
+                ],
+            ]);
+            if (!$validacion) {
+                log_message('error', 'Error de validación para enviar código OTP');
+                return redirect()->back()->withInput();
+            }
+
+            $empleado = $empleadoModel
+                ->where('nickname', $nickname)
+                ->where('email', $email)
+                ->first();
+
+            if (!$empleado) {
+                return redirect()->back()->with('error', 'No se pudo identificar al trabajador con el nickname y/o email ingresados, intente nuevamente.');
+            }
+
+            $update_user = $empleadoModel
+                ->where('email', $email)
+                ->set([
+                    'pssword' => password_hash($pssword, PASSWORD_DEFAULT)
+                ])
+                ->update();
+
+            if (!$update_user) {
+                return redirect()->back()->with('error', 'No se pudo actualizar la contraseña');
+            }
+            return redirect()->to('recovery')->with('success', 'Contraseña actualizada correctamente');
+        }
+
+        $empresaModel = new EmpresaModel();
+        $host = $this->request->getServer('HTTP_HOST');
+        $subdominio = explode('.', $host)[0];
+        $empresa = $empresaModel->getEmpresaPorSubdominio($subdominio);
+
+        return view('Auth/recovery', [
+            'nombre_empresa' => $empresa['razon_social'],
+            'logo' => $empresa['logo']
+        ]);
     }
 }

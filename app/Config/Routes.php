@@ -13,6 +13,7 @@ $routes->get('/', function () {
     return redirect()->to('login');
 });
 $routes->get('login', 'AuthController::index');
+$routes->match(['GET', 'POST'], 'recovery', 'Empleado\AuthController::recovery');
 // Login OTP - envío de código
 $routes->post('otp/sendCode', 'Empleado\AuthController::sendCode');
 
