@@ -55,11 +55,6 @@
     <div class="container-xxl">
         <div class="authentication-wrapper authentication-basic container-p-y">
             <div class="authentication-inner">
-
-                <!-- <?php if (!empty(esc($logo))): ?>
-                    <img src="<?= empresa_url($logo) ?>" alt="Logo">
-                <?php endif; ?> -->
-
                 <div class="demo-inline-spacing mt-3">
                     <div class="list-group list-group-horizontal-sm text-sm-center" style="background: #fff; font-weight: 600;">
                         <a class="list-group-item list-group-item-action active" id="trabajador-list-item" data-bs-toggle="list" href="#horizontal-trabajador">Trabajador</a>

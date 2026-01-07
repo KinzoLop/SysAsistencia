@@ -19,7 +19,6 @@ class AsistenciaService
     public function registrarEntrada(string $dni)
     {
         $ultimo = $this->asistenciaModel->ultimoEventoHoy($dni);
-
         if ($ultimo && $ultimo['tipo_evento'] === 'entrada') {
             return [
                 'ok' => false,

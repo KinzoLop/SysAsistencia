@@ -209,14 +209,12 @@ class AuthController extends BaseController
         // 1️⃣ Buscar empresa en MASTER
         $empresaModel = new EmpresaModel();
         $empresa = $empresaModel->getEmpresaActiva($ruc);
-
         if (!$empresa) {
             return redirect()->to(empresa_url('/login'));
         }
 
         // 2️⃣ Conectar a DB de la empresa
         $conexionService = new ConexionEmpresaService();
-
         try {
             $dbEmpresa = $conexionService->conectar([
                 'hostname' => $empresa['db_host'],
@@ -232,7 +230,6 @@ class AuthController extends BaseController
         // 3️⃣ Buscar empleado
         $empleadoModel = new EmpleadoModel();
         $empleadoModel->setDBConnection($dbEmpresa);
-
         $empleado = $empleadoModel
             ->where('nickname', $nickname)
             ->where('estado', 1)
@@ -289,7 +286,6 @@ class AuthController extends BaseController
         $empleadoModel = new EmpleadoModel();
         $empleadoModel->setDBConnection($db);
 
-
         if ($this->request->getPost()) {
             $nickname = $this->request->getPost('recovery_nickname');
             $email = $this->request->getPost('recovery_email');
@@ -329,8 +325,7 @@ class AuthController extends BaseController
             }
 
             $empleado = $empleadoModel
-                ->where('nickname', $nickname)
-                ->where('email', $email)
+                ->where('nickname', $nickname)->where('email', $email)
                 ->first();
 
             if (!$empleado) {
@@ -339,9 +334,7 @@ class AuthController extends BaseController
 
             $update_user = $empleadoModel
                 ->where('email', $email)
-                ->set([
-                    'pssword' => password_hash($pssword, PASSWORD_DEFAULT)
-                ])
+                ->set(['pssword' => password_hash($pssword, PASSWORD_DEFAULT)])
                 ->update();
 
             if (!$update_user) {
@@ -354,7 +347,6 @@ class AuthController extends BaseController
         $host = $this->request->getServer('HTTP_HOST');
         $subdominio = explode('.', $host)[0];
         $empresa = $empresaModel->getEmpresaPorSubdominio($subdominio);
-
         return view('Auth/recovery', [
             'nombre_empresa' => $empresa['razon_social'],
             'logo' => $empresa['logo']

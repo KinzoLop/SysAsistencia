@@ -11,9 +11,7 @@ class AuthEmpleadoFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         $session = session();
-        $subdominio = session()->get('empresa_contexto.subdominio');
         if (!$session->get('auth.isLoggedIn') || $session->get('auth.rol') !== 'empleado') {
-            // return redirect()->to('/login?empresa=' . $subdominio);
             return redirect()->to('login');
         }
     }

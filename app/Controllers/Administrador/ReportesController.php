@@ -17,7 +17,6 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 
-
 class ReportesController extends BaseController
 {
     private function conectarDBEmpresa()
@@ -60,7 +59,6 @@ class ReportesController extends BaseController
 
         $spreadsheet = new Spreadsheet();
         $primeraHoja = true;
-
         foreach ($registrosPorMes as $mes => $registros) {
             if ($primeraHoja) {
                 $sheet = $spreadsheet->getActiveSheet();
@@ -145,20 +143,16 @@ class ReportesController extends BaseController
                 if (!empty($row['firma_path'])) {
                     $rutaFirma = WRITEPATH . 'firmas/' . $row['firma_path']; // Ajusta según tu carpeta
                     if (file_exists($rutaFirma)) {
-
                         $drawing = new Drawing();
                         $drawing->setPath($rutaFirma);
                         $drawing->setHeight($alturaImagenPx);
                         $drawing->setCoordinates("E$fila");
-
                         // Centramos mejor la firma
                         $drawing->setOffsetX(10);
                         $drawing->setOffsetY(5);
-
                         $drawing->setWorksheet($sheet);
                     }
                 }
-
                 $fila++;
             }
             $ultimaFila = $fila - 1;
@@ -186,7 +180,6 @@ class ReportesController extends BaseController
                 }
             }
 
-
             // Ajuste de ancho de columnas
             foreach (range('A', 'D') as $col) {
                 $sheet->getColumnDimension($col)->setAutoSize(true);
@@ -204,18 +197,14 @@ class ReportesController extends BaseController
             ->setPaperSize(PageSetup::PAPERSIZE_A4)
             ->setFitToWidth(1)
             ->setFitToHeight(0);
-
         $sheet->getPageMargins()->setTop(0.6);
         $sheet->getPageMargins()->setBottom(0.6);
         $sheet->getPageMargins()->setLeft(0.5);
         $sheet->getPageMargins()->setRight(0.5);
-
         $sheet->getPageSetup()->setHorizontalCentered(true);
-
         $sheet->getHeaderFooter()->setOddFooter(
             '&LReporte de asistencia&RGenerado: &D &T'
         );
-
 
         // Generar archivo
         $writer = new Xlsx($spreadsheet);

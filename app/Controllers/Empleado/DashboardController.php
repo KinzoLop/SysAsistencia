@@ -97,7 +97,6 @@ class DashboardController extends BaseController
             'horaAhora'  => str_replace(['AM', 'PM'], ['a. m.', 'p. m.'], $horaAhora),
             'date_entrada' => $entradaRegistrada ? $entradaRegistrada['fechahora_registro'] : null,
             'date_salida' => $salidaRegistrada ? $salidaRegistrada['fechahora_registro'] : null,
-            //'registrosHoy' => $registrosHoy
             'ultimo_evento' => $ultimoEvento
         ]);
     }

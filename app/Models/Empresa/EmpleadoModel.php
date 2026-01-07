@@ -40,9 +40,7 @@ class EmpleadoModel extends Model
      */
     public function selectArea()
     {
-        return $this->select('area as nombre')
-            ->get()
-            ->getResultArray();
+        return $this->select('area as nombre')->get()->getResultArray();
     }
     /**
      * Reporte historial de asistencia
@@ -50,8 +48,6 @@ class EmpleadoModel extends Model
      */
     public function selectTrabajador()
     {
-        return $this->select('CONCAT(nombres, " ", apellidos) as nombre')
-            ->get()
-            ->getResultArray();
+        return $this->select('CONCAT(nombres, " ", apellidos) as nombre')->get()->getResultArray();
     }
 }

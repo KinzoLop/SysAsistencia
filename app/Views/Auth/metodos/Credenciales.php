@@ -21,14 +21,6 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         <?php endif; ?>
-        <?php //if (session()->get('procesoAsistencia')) : 
-        ?>
-        <!-- <div class="alert alert-success alert-dismissible" role="alert">
-                <strong>¡Registro de asistencia completado!</strong> Gracias.
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div> -->
-        <?php //endif; 
-        ?>
 
         <form id="formAuthCredenciales" class="my-3" action="<?= base_url('login/credenciales') ?>" method="POST">
             <div class="mb-3">

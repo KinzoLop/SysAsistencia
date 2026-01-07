@@ -9,9 +9,6 @@ class DashboardController extends BaseController
 {
     public function index()
     {
-        /**
-         * Trae datos mostrables en un dashboard
-         */
         return view('Administrador/dashboard');
     }
 }

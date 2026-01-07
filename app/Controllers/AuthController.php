@@ -17,17 +17,8 @@ class AuthController extends BaseController
         $metodoModel = new MetodoAuthModel();
 
         $host = $this->request->getServer('HTTP_HOST');
-
-        // Modo Producción
-        // if ($host !== 'localhost') {
         $subdominio = explode('.', $host)[0];
         $empresa = $empresaModel->getEmpresaPorSubdominio($subdominio);
-        // } else {
-        // Modo Desarrollo
-        // $slug = $this->request->getGet('empresa');
-        // $empresa = $slug ? $empresaModel->getEmpresaPorSubdominio($slug) : null;
-        // }
-
         if (!$empresa) {
             return response()->setStatusCode(404)->setBody(view('errors/empresa_no_existe'));
         }
