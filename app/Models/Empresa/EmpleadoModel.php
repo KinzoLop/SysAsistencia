@@ -35,6 +35,7 @@ class EmpleadoModel extends Model
         return $this;
     }
     /**
+     * Reporte historial de asistencias
      * Select Área
      */
     public function selectArea()
@@ -44,6 +45,7 @@ class EmpleadoModel extends Model
             ->getResultArray();
     }
     /**
+     * Reporte historial de asistencia
      * Select Nombre completo de trabajador
      */
     public function selectTrabajador()

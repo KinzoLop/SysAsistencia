@@ -2,49 +2,68 @@
 <?= $this->section('contenido') ?>
 <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Historial /</span> Asistencia</h4>
 <div class="card">
-    <h5 class="card-header">Filtros de busqueda</h5>
+    <h5 class="card-header">Filtros de búsqueda</h5>
     <div class="card-body">
         <div class="row">
             <div class="col-12">
-                <div class="row g-3">
-                    <div class="col-12 col-sm-6 col-lg-4">
-                        <label for="asistencia_nombre" class="form-label">Nombre de trabajador:</label>
-                        <input class="form-control" list="datalistOptions" id="asistencia_nombre" placeholder="Escriba para buscar...">
-                        <datalist id="datalistOptions">
-                            <?php foreach ($empleados as $empleado): ?>
-                                <option value="<?= $empleado['nombre'] ?>"></option>
-                            <?php endforeach; ?>
-                        </datalist>
+                <form action="<?= empresa_url('asistencia/exportar') ?>" method="get">
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <label for="asistencia_nombre" class="form-label">Nombre de trabajador:</label>
+                            <input class="form-control" list="datalistOptions" id="asistencia_nombre" placeholder="Escriba para buscar...">
+                            <datalist id="datalistOptions">
+                                <?php foreach ($empleados as $empleado): ?>
+                                    <option value="<?= $empleado['nombre'] ?>"></option>
+                                <?php endforeach; ?>
+                            </datalist>
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <label for="asistencia_area" class="form-label">Área:</label>
+                            <select id="asistencia_area" class="form-select">
+                                <option value="">-- Seleccionar --</option>
+                                <?php foreach ($areas as $area): ?>
+                                    <option value="<?= $area['nombre'] ?>">
+                                        <?= $area['nombre'] ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <label for="asistencia_evento" class="form-label">Evento:</label>
+                            <select id="asistencia_evento" class="form-select">
+                                <option value="">-- Seleccionar --</option>
+                                <option value="entrada">Entrada</option>
+                                <option value="salida">Salida</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <label for="asistencia_fecha" class="form-label">Fecha:</label>
+                            <input class="form-control" type="date" value="" id="asistencia_fecha">
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg-4 d-flex align-items-end">
+                            <button type="button" id="btnLimpiarFiltros" class="btn btn-outline-danger w-100">
+                                <i class="bx bx-x-circle me-1"></i> Limpiar filtros
+                            </button>
+                        </div>
+                        <div class="btn-group col-12 col-sm-6 col-lg-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                📊 Exportar ( .xlsx )
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate(0px, 41px);padding: 0 !important;">
+                                <li>
+                                    <a href="<?= base_url('asistencia/exportar') ?>" class="dropdown-item btn btn-outline-primary" target="_blank">
+                                        Reporte general
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="javascript:void(0);" class="dropdown-item btn btn-outline-primary">
+                                        Reporte mensual
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                    <div class="col-12 col-sm-6 col-lg-4">
-                        <label for="asistencia_area" class="form-label">Área:</label>
-                        <select id="asistencia_area" class="form-select">
-                            <option value="">-- Seleccionar --</option>
-                            <?php foreach ($areas as $area): ?>
-                                <option value="<?= $area['nombre'] ?>">
-                                    <?= $area['nombre'] ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-4">
-                        <label for="asistencia_evento" class="form-label">Evento:</label>
-                        <select id="asistencia_evento" class="form-select">
-                            <option value="">-- Seleccionar --</option>
-                            <option value="entrada">Entrada</option>
-                            <option value="salida">Salida</option>
-                        </select>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-4">
-                        <label for="asistencia_fecha" class="form-label">Fecha:</label>
-                        <input class="form-control" type="date" value="" id="asistencia_fecha">
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-4 d-flex align-items-end">
-                        <button id="btnLimpiarFiltros" class="btn btn-outline-danger w-100">
-                            <i class="bx bx-x-circle me-1"></i> Limpiar filtros
-                        </button>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>

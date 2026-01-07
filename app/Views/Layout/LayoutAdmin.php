@@ -28,6 +28,8 @@
     <!-- DataTables -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
 
     <!-- Helpers -->
     <script src="<?= empresa_url('assets/js/helpers.js') ?>"></script>
@@ -39,6 +41,23 @@
 
         .content-wrapper {
             padding-bottom: 0px !important;
+        }
+    </style>
+    <style type="text/css">
+        .top-controls {
+            gap: 0.5rem;
+            /* espacio entre elementos */
+        }
+
+        .top-controls .dt-buttons {
+            margin-bottom: 0.5rem;
+            /* si se envuelven, separa de los selects */
+        }
+
+        .top-controls select,
+        .top-controls .dataTables_length {
+            margin-bottom: 0.5rem;
+            /* igual que los botones para que quede uniforme */
         }
     </style>
 
@@ -177,6 +196,8 @@
 
     <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <!-- <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script> -->
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
 
     <script src="<?= empresa_url('assets/js/personalized/portal_script.js') ?>"></script>
 </body>

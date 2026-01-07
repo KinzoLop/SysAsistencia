@@ -1,34 +1,31 @@
 let tablaReporte;
 $(document).ready(function () {
     tablaReporte = $('#reporteAsistencia').DataTable({
-        // dom: 'lfrtip',
-        dom: 'lrtip',
+        // dom: '<"top d-flex justify-content-between mb-2"lB>rtip',
+        dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>rtip',
         pageLength: 10,
         lengthMenu: [10, 20, 50, 100],
         stateSave: true,
-        // buttons: [
-        //     {
-        //         extend: 'excelHtml5',
-        //         text: '📊 Excel',
-        //         exportOptions: {
-        //             columns: [0, 1, 2, 3, 4] // NO exportar la firma
-        //         }
-        //     },
-        //     {
-        //         extend: 'pdfHtml5',
-        //         text: '📄 PDF',
-        //         exportOptions: {
-        //             columns: [0, 1, 2, 3, 4]
-        //         }
-        //     },
-        //     {
-        //         extend: 'print',
-        //         text: '🖨️ Imprimir',
-        //         exportOptions: {
-        //             columns: [0, 1, 2, 3, 4]
-        //         }
-        //     }
-        // ],
+        buttons: [
+            {
+                extend: 'excelHtml5',
+                text: '📊 Excel',
+                className: 'btn btn-outline-secondary',
+                exportOptions: { columns: [0, 1, 2, 3] }
+            },
+            {
+                extend: 'pdfHtml5',
+                text: '📄 PDF',
+                className: 'btn btn-outline-secondary',
+                exportOptions: { columns: [0, 1, 2, 3] }
+            },
+            {
+                extend: 'print',
+                text: '🖨️ Imprimir',
+                className: 'btn btn-outline-secondary',
+                exportOptions: { columns: [0, 1, 2, 3] }
+            }
+        ],
         language: {
             url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/es-ES.json'
         }
