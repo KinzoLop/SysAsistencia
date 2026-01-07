@@ -29,6 +29,23 @@
 
     <!-- Helpers -->
     <script src="<?= empresa_url('assets/js/helpers') ?>"></script>
+    <style>
+        .app-wrapper {
+            min-width: 320px;
+            max-width: 420px;
+            /* móvil grande */
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, .1);
+        }
+
+        @media (min-width: 768px) {
+            .app-wrapper {
+                max-width: 480px;
+            }
+        }
+    </style>
     <style type="text/css">
         .layout-menu-fixed .layout-navbar-full .layout-menu,
         .layout-page {
@@ -68,7 +85,7 @@
 
 <body>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar layout-without-menu">
+    <div class="layout-wrapper app-wrapper layout-content-navbar layout-without-menu">
         <div class="layout-container">
             <!-- Layout container -->
             <div class="layout-page">
@@ -154,7 +171,7 @@
                                             <button id="btn_entrada" type="button" class="btn btn-primary w-50" <?= !isset($date_entrada) ? '' : 'disabled' ?>>
                                                 🕘 ENTRADA
                                             </button>
-                                            <span id="span_entrada" class="w-50" style="align-self: center;text-align: right;font-size: 1rem;font-weight: 500;">
+                                            <span id="span_entrada" class="w-50" style="align-self: center;text-align: right;font-size: 0.95rem;font-weight: 500;">
                                                 <?= isset($date_entrada) ? (new DateTime($date_entrada))->format('d/m/Y, h:i a') : '— — : — —' ?>
                                             </span>
                                         </div>
@@ -162,7 +179,7 @@
                                             <button id="btn_salida" type="button" class="btn btn-danger w-50" <?= !isset($date_entrada) ? 'disabled' : (!isset($date_salida) ? '' : 'disabled') ?>>
                                                 🕘 SALIDA
                                             </button>
-                                            <span id="span_salida" class="w-50" style="align-self: center;text-align: right;font-size: 1rem;font-weight: 500;">
+                                            <span id="span_salida" class="w-50" style="align-self: center;text-align: right;font-size: 0.95rem;font-weight: 500;">
                                                 <?= isset($date_salida) ? (new DateTime($date_salida))->format('d/m/Y, h:i a') : '— — : — —' ?>
                                             </span>
                                         </div>

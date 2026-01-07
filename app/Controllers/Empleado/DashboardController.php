@@ -87,7 +87,7 @@ class DashboardController extends BaseController
          * Función que permite registrar ingreso y salida sin resetear debido a que los horarios son rotativos, la responsabilidad se encuentra del lado del trabajador
          */
         $ultimoEvento = $Asistencia->ultimoEvento($dni);
-        if ($ultimoEvento['tipo_evento'] === 'entrada') {
+        if ($ultimoEvento && $ultimoEvento['tipo_evento'] === 'entrada') {
             $entradaRegistrada = $ultimoEvento;
         }
         return view('Empleado/dashboard', [
@@ -95,8 +95,8 @@ class DashboardController extends BaseController
             'empresa'  => $empresa,
             'fechaAhora' => fecha_larga_es($fechaHoy),
             'horaAhora'  => str_replace(['AM', 'PM'], ['a. m.', 'p. m.'], $horaAhora),
-            'date_entrada' => $entradaRegistrada['fechahora_registro'] ?? null,
-            'date_salida' => $salidaRegistrada['fechahora_registro'] ?? null,
+            'date_entrada' => $entradaRegistrada ? $entradaRegistrada['fechahora_registro'] : null,
+            'date_salida' => $salidaRegistrada ? $salidaRegistrada['fechahora_registro'] : null,
             //'registrosHoy' => $registrosHoy
             'ultimo_evento' => $ultimoEvento
         ]);
