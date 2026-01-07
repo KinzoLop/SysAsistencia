@@ -15,7 +15,7 @@
         <h4 class="mb-2">¡Bienvenido! 👋</h4>
         <p class="mb-4">Por favor, ingresa con tu cuenta para registrar tu asistencia</p>
 
-        <?php if (session()->get('error')) : ?>
+        <?php if (session()->get('errorEmpleado')) : ?>
             <div class="alert alert-danger alert-dismissible" role="alert">
                 Credenciales incorrectas. Inténtalo de nuevo.
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -23,6 +23,7 @@
         <?php endif; ?>
 
         <form id="formAuthCredenciales" class="my-3" action="<?= base_url('login/credenciales') ?>" method="POST">
+            <input type="hidden" name="active_tab" value="loginEmpleado">
             <div class="mb-3">
                 <label for="nickname" class="form-label">Usuario</label>
                 <input type="text" class="form-control" id="nickname" name="nickname" placeholder="Ingresa tu nombre de usuario" autofocus="">

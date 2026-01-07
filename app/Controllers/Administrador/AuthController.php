@@ -15,6 +15,7 @@ class AuthController extends BaseController
     {
         $email    = $this->request->getPost('email');
         $password = $this->request->getPost('password');
+        $activeTab = $this->request->getPost('active_tab');
 
         $adminModel = new UsuarioAdminModel();
         $admin = $adminModel
@@ -22,7 +23,7 @@ class AuthController extends BaseController
             ->first();
 
         if (!$admin || !password_verify($password, $admin['pssword'])) {
-            return redirect()->back()->with('error', 'Credenciales incorrectas');
+            return redirect()->back()->with('errorAdministrador', 'Credenciales incorrectas')->with('active_tab', $activeTab);
         }
 
         // Cargar empresa asociada

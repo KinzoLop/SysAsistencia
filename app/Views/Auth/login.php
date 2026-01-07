@@ -57,11 +57,11 @@
             <div class="authentication-inner">
                 <div class="demo-inline-spacing mt-3">
                     <div class="list-group list-group-horizontal-sm text-sm-center" style="background: #fff; font-weight: 600;">
-                        <a class="list-group-item list-group-item-action active" id="trabajador-list-item" data-bs-toggle="list" href="#horizontal-trabajador">Trabajador</a>
-                        <a class="list-group-item list-group-item-action" id="administrador-list-item" data-bs-toggle="list" href="#horizontal-administrador">Administrador</a>
+                        <a class="list-group-item list-group-item-action <?= !session()->has('active_tab') || session()->get('active_tab') === 'loginEmpleado' ? 'active' : '' ?>" id="trabajador-list-item" data-bs-toggle="list" href="#horizontal-trabajador">Trabajador</a>
+                        <a class="list-group-item list-group-item-action <?= session()->get('active_tab') === 'loginAdministrador' ? 'active' : '' ?>" id="administrador-list-item" data-bs-toggle="list" href="#horizontal-administrador">Administrador</a>
                     </div>
                     <div class="tab-content px-0 mt-0">
-                        <div class="tab-pane fade show active" id="horizontal-trabajador">
+                        <div class="tab-pane fade <?= !session()->has('active_tab') || session()->get('active_tab') === 'loginEmpleado' ? 'show active' : '' ?>" id="horizontal-trabajador">
                             <?php if (empty($metodos_auth)): ?>
                                 <p>No hay métodos de autenticación disponibles.</p>
                             <?php endif; ?>
@@ -69,7 +69,7 @@
                                 <?= $this->include('Auth/metodos/' . ucfirst($metodo['metodo'])) ?>
                             <?php endforeach; ?>
                         </div>
-                        <div class="tab-pane fade" id="horizontal-administrador">
+                        <div class="tab-pane fade <?= session()->get('active_tab') === 'loginAdministrador' ? 'show active' : '' ?>" id="horizontal-administrador">
                             <div class="card">
                                 <div class="card-body">
                                     <!-- Logo -->
@@ -86,7 +86,16 @@
                                     <!-- /Logo -->
                                     <h4 class="mb-2">Administración de asistencia</h4>
                                     <p class="mb-4">Accede con tus credenciales para gestionar la asistencia del personal</p>
+
+                                    <?php if (session()->get('errorAdministrador')) : ?>
+                                        <div class="alert alert-danger alert-dismissible" role="alert">
+                                            Credenciales incorrectas. Inténtalo de nuevo.
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <form id="formAuthentication" class="mb-3" action="<?= empresa_url('admin/login') ?>" method="POST">
+                                        <input type="hidden" name="active_tab" value="loginAdministrador">
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Email</label>
                                             <input type="text" class="form-control" id="email" name="email" placeholder="Ingresa tu email" autofocus="">

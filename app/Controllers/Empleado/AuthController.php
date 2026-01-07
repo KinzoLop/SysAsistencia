@@ -205,6 +205,7 @@ class AuthController extends BaseController
         $ruc = session()->get('empresa_contexto.ruc');
         $nickname = $this->request->getPost('nickname');
         $password = $this->request->getPost('Cre_password');
+        $activeTab = $this->request->getPost('active_tab');
 
         // 1️⃣ Buscar empresa en MASTER
         $empresaModel = new EmpresaModel();
@@ -236,7 +237,7 @@ class AuthController extends BaseController
             ->first();
 
         if (!$empleado || !password_verify($password, $empleado['pssword'])) {
-            return redirect()->back()->with('error', 'Credenciales incorrectas');
+            return redirect()->back()->with('errorEmpleado', 'Credenciales incorrectas')->with('active_tab', $activeTab);
         }
 
         $AsistenciaModel = new AsistenciaModel();
