@@ -23,14 +23,14 @@ class AuthController extends BaseController
             ->first();
 
         if (!$admin || !password_verify($password, $admin['pssword'])) {
-            return redirect()->back()->with('errorAdministrador', 'Credenciales incorrectas')->with('active_tab', $activeTab);
+            return redirect()->to(empresa_url('login'))->with('errorAdministrador', 'Credenciales incorrectas')->with('active_tab', $activeTab);
         }
 
         // Cargar empresa asociada
         $empresaModel = new EmpresaModel();
         $empresa = $empresaModel->getEmpresaActiva($admin['empresas_ruc']);
         if (!$empresa) {
-            return redirect()->back()->with('error', 'Empresa inactiva');
+            return redirect()->to(empresa_url('login'))->with('error', 'Empresa inactiva');
         }
 
         $session = session();
@@ -41,12 +41,12 @@ class AuthController extends BaseController
             'rol'          => $admin['rol'], // superadmin | admin
             'isLoggedIn'   => true
         ]);
-        return redirect()->to('Portal/dashboard');
+        return redirect()->to(empresa_url('Portal/dashboard'));
     }
 
     public function logout()
     {
         session()->destroy();
-        return redirect()->to('login');
+        return redirect()->to(empresa_url('login'));
     }
 }

@@ -60,7 +60,7 @@ class AuthController extends BaseController
             ]);
             if (!$validacion) {
                 log_message('error', 'Error de validación para enviar código OTP');
-                return redirect()->back()->withInput();
+                return redirect()->to(empresa_url('login'))->withInput();
             }
             $ruc   = session()->get('empresa_contexto.ruc');
             $email = $this->request->getPost('otp_email');
@@ -69,7 +69,7 @@ class AuthController extends BaseController
             $empresaModel = new EmpresaModel();
             $empresa = $empresaModel->getEmpresaActiva($ruc);
             if (!$empresa) {
-                return redirect()->back()->with('error', 'Empresa no existe');
+                return redirect()->to(empresa_url('login'))->with('error', 'Empresa no existe');
             }
 
             // 2️⃣ Conectar a DB de la empresa
@@ -94,7 +94,7 @@ class AuthController extends BaseController
             $empleado = $empleadoModel->where('email', $email)->where('estado', 1)->first();
 
             if (!$empleado) {
-                return redirect()->back()->with('validacion', 'El correo ingresado no existe');
+                return redirect()->to(empresa_url('login'))->with('validacion', 'El correo ingresado no existe');
             }
 
             // 4️⃣ OTP
@@ -122,9 +122,9 @@ class AuthController extends BaseController
                 <p>Importante: Válido por 5 minutos</p>";
             $enviado = $mailer->sendEmailNoReply($email, $subject, $body);
             if (!$enviado) {
-                return redirect()->back()->with('validacion', 'Error al enviar el código');
+                return redirect()->to(empresa_url('login'))->with('validacion', 'Error al enviar el código');
             }
-            return redirect()->back()->with('correo', 'Código enviado');
+            return redirect()->to(empresa_url('login'))->with('correo', 'Código enviado');
         }
     }
     private function loginEmail()
@@ -151,7 +151,7 @@ class AuthController extends BaseController
                     'port'     => $empresa['db_port']
                 ]);
             } catch (\Throwable $e) {
-                return redirect()->back()->with('error', 'Error de conexión con la empresa: ' . $e->getMessage());
+                return redirect()->to(empresa_url('login'))->with('error', 'Error de conexión con la empresa: ' . $e->getMessage());
             }
 
             // 3️⃣ Buscar valides del código
@@ -165,16 +165,16 @@ class AuthController extends BaseController
 
             // validar si el código es correcto
             if (!$otp || empty($otp)) {
-                return redirect()->back()->with('error', 'El código no es válido');
+                return redirect()->to(empresa_url('login'))->with('error', 'El código no es válido');
             }
             $expiracion = strtotime($otp['expires_at']);
             // validar si el código ya fue usado
             if ($otp['usado'] == 1) {
-                return redirect()->back()->with('error', 'El código ya fue usado');
+                return redirect()->to(empresa_url('login'))->with('error', 'El código ya fue usado');
             }
             // validar si el código aun no ha expirado
             if ($expiracion <= time()) {
-                return redirect()->back()->with('error', 'El código ya expiró');
+                return redirect()->to(empresa_url('login'))->with('error', 'El código ya expiró');
             }
 
             $AsistenciaModel = new AsistenciaModel();
@@ -186,7 +186,7 @@ class AuthController extends BaseController
             $proceso = 'incompleto';
             if ($cantidadEventos > 1 && $registroFirma != null) {
                 $proceso = 'completo';
-                return redirect()->back()->with('procesoAsistencia', $proceso);
+                return redirect()->to(empresa_url('login'))->with('procesoAsistencia', $proceso);
             }
 
             // 4️⃣ Guardar sesión
@@ -225,7 +225,7 @@ class AuthController extends BaseController
                 'port'     => $empresa['db_port']
             ]);
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Error de conexión con la empresa: ' . $e->getMessage());
+            return redirect()->to(empresa_url('login'))->with('error', 'Error de conexión con la empresa: ' . $e->getMessage());
         }
 
         // 3️⃣ Buscar empleado
@@ -237,7 +237,7 @@ class AuthController extends BaseController
             ->first();
 
         if (!$empleado || !password_verify($password, $empleado['pssword'])) {
-            return redirect()->back()->with('errorEmpleado', 'Credenciales incorrectas')->with('active_tab', $activeTab);
+            return redirect()->to(empresa_url('login'))->with('errorEmpleado', 'Credenciales incorrectas')->with('active_tab', $activeTab);
         }
 
         $AsistenciaModel = new AsistenciaModel();
@@ -249,7 +249,7 @@ class AuthController extends BaseController
         $proceso = 'incompleto';
         if ($cantidadEventos > 1 && $registroFirma != null) {
             $proceso = 'completo';
-            // return redirect()->back()->with('procesoAsistencia', $proceso);
+            // return redirect()->to(empresa_url('login'))->with('procesoAsistencia', $proceso);
         }
 
         // 4️⃣ Guardar sesión
@@ -278,7 +278,7 @@ class AuthController extends BaseController
     public function logout()
     {
         session()->destroy();
-        return redirect()->to('login');
+        return redirect()->to(empresa_url('login'));
     }
 
     public function recovery()
@@ -322,7 +322,7 @@ class AuthController extends BaseController
             ]);
             if (!$validacion) {
                 log_message('error', 'Error de validación para enviar código OTP');
-                return redirect()->back()->withInput();
+                return redirect()->to(empresa_url('login'))->withInput();
             }
 
             $empleado = $empleadoModel
@@ -330,7 +330,7 @@ class AuthController extends BaseController
                 ->first();
 
             if (!$empleado) {
-                return redirect()->back()->with('error', 'No se pudo identificar al trabajador con el nickname y/o email ingresados, intente nuevamente.');
+                return redirect()->to(empresa_url('login'))->with('error', 'No se pudo identificar al trabajador con el nickname y/o email ingresados, intente nuevamente.');
             }
 
             $update_user = $empleadoModel
@@ -339,7 +339,7 @@ class AuthController extends BaseController
                 ->update();
 
             if (!$update_user) {
-                return redirect()->back()->with('error', 'No se pudo actualizar la contraseña');
+                return redirect()->to(empresa_url('login'))->with('error', 'No se pudo actualizar la contraseña');
             }
             return redirect()->to('recovery')->with('success', 'Contraseña actualizada correctamente');
         }

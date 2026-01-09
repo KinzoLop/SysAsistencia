@@ -51,7 +51,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate(0px, 41px);padding: 0 !important;">
                                 <li>
-                                    <a href="<?= base_url('asistencia/exportar') ?>" class="dropdown-item btn btn-outline-primary" target="_blank">
+                                    <a href="<?= empresa_url('asistencia/exportar') ?>" class="dropdown-item btn btn-outline-primary" target="_blank">
                                         Reporte general
                                     </a>
                                 </li>
