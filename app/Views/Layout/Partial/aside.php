@@ -30,7 +30,7 @@
             <div class="dropdown-divider"></div>
         </li>
         <!-- Dashboard -->
-        <li class="menu-item <?= current_url() == empresa_url('Portal/dashboard') ? "active" : "" ?>">
+        <li class="menu-item <?= uri_string() == 'Portal/dashboard' ? "active" : "" ?>">
             <a href="<?= empresa_url('Portal/dashboard') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-home-circle"></i>
                 <div data-i18n="Analytics">Dashboard</div>
@@ -45,14 +45,14 @@
         </li>
         <!-- Reportes -->
         <!-- <li class="menu-item active open"> -->
-        <li class="menu-item <?= current_url() == empresa_url('Portal/asistencias') ? "active open" : "" ?>">
+        <li class="menu-item <?= uri_string() == 'Portal/asistencias' ? "active open" : "" ?>">
             <a href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-detail"></i>
                 <div data-i18n="User interface">Reportes</div>
             </a>
             <ul class="menu-sub">
                 <!-- <li class="menu-item active"> -->
-                <li class="menu-item <?= current_url() == empresa_url('Portal/asistencias') ? "active" : "" ?>">
+                <li class="menu-item <?= uri_string() == 'Portal/asistencias' ? "active" : "" ?>">
                     <a href="<?= empresa_url('Portal/asistencias') ?>" class="menu-link">
                         <div data-i18n="Without menu">Asistencia</div>
                     </a>
@@ -80,14 +80,14 @@
             </ul>
         </li>
         <!-- Empleados -->
-        <li class="menu-item <?= current_url() == empresa_url('Portal/empleados') ? "active" : "" ?>">
+        <li class="menu-item <?= uri_string() == 'Portal/empleados' ? "active" : "" ?>">
             <a href="<?= empresa_url('Portal/empleados') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-group"></i>
                 <div data-i18n="Basic">Empleados</div>
             </a>
         </li>
         <!-- Usuarios -->
-        <li class="menu-item <?= current_url() == empresa_url('Portal/usuarios') ? "active" : "" ?>">
+        <li class="menu-item <?= uri_string() == 'Portal/usuarios' ? "active" : "" ?>">
             <a href="<?= empresa_url('Portal/usuarios') ?>" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-group"></i>
                 <div data-i18n="Basic">Usuarios</div>
