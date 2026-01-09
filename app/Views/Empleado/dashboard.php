@@ -18,9 +18,9 @@
     <link rel="stylesheet" href="<?= empresa_url('assets/css/fonts/boxicons.css') ?>">
 
     <!-- Core CSS -->
-    <link rel="stylesheet" href="<?= empresa_url('assets/css/core') ?>">
-    <link rel="stylesheet" href="<?= empresa_url('assets/css/theme-default') ?>" class="template-customizer-theme-css">
-    <link rel="stylesheet" href="<?= empresa_url('assets/css/demo') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/core.css') ?>">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/theme-default.css') ?>" class="template-customizer-theme-css">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/demo.css') ?>">
 
     <!-- Vendors CSS -->
     <link rel="stylesheet" href="<?= empresa_url('assets/css/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
@@ -28,7 +28,7 @@
     <!-- Page CSS -->
 
     <!-- Helpers -->
-    <script src="<?= empresa_url('assets/js/helpers') ?>"></script>
+    <script src="<?= empresa_url('assets/js/helpers.js') ?>"></script>
     <style>
         .app-wrapper {
             min-width: 320px;
@@ -195,13 +195,13 @@
                             </div>
                             <div class="card-body">
                                 <div class="mb-3">
-                                    <canvas id="signature-pad" class="<?= isset($date_salida) ? 'firma-bloqueada' : '' ?>"></canvas>
+                                    <canvas id="signature-pad" class="<?= !isset($date_entrada) ? 'firma-bloqueada' : '' ?>"></canvas>
                                     <small class="text-muted" style="display: flex;justify-content: center;">
                                         Firme dentro del recuadro
                                     </small>
                                 </div>
                                 <div class="d-grid gap-2 mb-3">
-                                    <button type="button" id="btn_limpiarFirma" class="btn btn-outline-secondary" onclick="limpiarFirma()" <?= isset($date_salida) ? 'disabled' : '' ?>>
+                                    <button type="button" id="btn_limpiarFirma" class="btn btn-outline-secondary" onclick="limpiarFirma()" <?= !isset($date_entrada) ? 'disabled' : '' ?>>
                                         Limpiar firma
                                     </button>
                                 </div>
@@ -218,13 +218,13 @@
     </div>
     <!-- / Layout wrapper -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="<?= empresa_url('assets/js/libs/jquery/jquery') ?>"></script>
-    <script src="<?= empresa_url('assets/js/libs/popper/popper') ?>"></script>
-    <script src="<?= empresa_url('assets/js/bootstrap') ?>"></script>
-    <script src="<?= empresa_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar') ?>"></script>
-    <script src="<?= empresa_url('assets/js/menu') ?>"></script>
-    <script src="<?= empresa_url('assets/js/main') ?>"></script>
-    <script src="<?= empresa_url('assets/js/personalized/script') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/jquery/jquery.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/popper/popper.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/bootstrap.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/menu.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/main.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/personalized/script.js') ?>"></script>
 </body>
 
 </html>

@@ -19,7 +19,7 @@
 
     <!-- Core CSS -->
     <link rel="stylesheet" href="<?= empresa_url('assets/css/core.css') ?>">
-    <link rel="stylesheet" href="<?= empresa_url('assets/css/theme-default') ?>" class="template-customizer-theme-css">
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/theme-default.css') ?>" class="template-customizer-theme-css">
     <link rel="stylesheet" href="<?= empresa_url('assets/css/demo.css') ?>">
 
     <!-- Vendors CSS -->
@@ -172,12 +172,12 @@
     </div>
     <!-- / Layout wrapper -->
 
-    <script src="<?= empresa_url('assets/js/libs/jquery/jquery') ?>"></script>
-    <script src="<?= empresa_url('assets/js/libs/popper/popper') ?>"></script>
-    <script src="<?= empresa_url('assets/js/bootstrap') ?>"></script>
-    <script src="<?= empresa_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar') ?>"></script>
-    <script src="<?= empresa_url('assets/js/menu') ?>"></script>
-    <script src="<?= empresa_url('assets/js/main') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/jquery/jquery.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/popper/popper.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/bootstrap.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/menu.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/main.js') ?>"></script>
     <!-- DataTables -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
