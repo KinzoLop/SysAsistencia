@@ -60,6 +60,16 @@ class AsistenciaController extends BaseController
         $dni = session('auth.user_id');
         $user = session()->get('auth.nickname');
         $data = $this->request->getJSON(true);
+        if (
+            empty($data['lat']) ||
+            empty($data['lon']) ||
+            empty($data['accuracy'])
+        ) {
+            return $this->response->setJSON([
+                'ok' => false,
+                'mensaje' => 'Ubicación requerida para registrar asistencia'
+            ]);
+        }
 
         $db = $this->conectarDBEmpresa();
         $AsistenciaModel = new AsistenciaModel();
@@ -95,12 +105,20 @@ class AsistenciaController extends BaseController
             $firmaPath = $dni . '/' . $nombreArchivo;
         }
 
+        $lat = (float) $data['lat'];
+        $lon = (float) $data['lon'];
+        $accuracy = (int) $data['accuracy'];
+
         $fechaHora = date('Y-m-d H:i:s');
         $AsistenciaModel->registrarConFirma([
             'empleado_dni'          => $dni,
             'fechahora_registro'    => $fechaHora,
             'tipo_evento'           => $evento,
             'firma_path'            => ($evento === 'entrada') ? null : $firmaPath,
+            'latitud'               => $lat,
+            'longitud'              => $lon,
+            'precision_metros'      => $accuracy,
+            'observacion'           => ($accuracy > 100) ? "GPS impreciso (" . $accuracy . "m)" : "",
             'user_created'          => $user
         ]);
 

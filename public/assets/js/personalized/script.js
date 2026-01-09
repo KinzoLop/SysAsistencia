@@ -21,7 +21,7 @@ $(document).ready(function () {
     actualizarHora();
     setInterval(actualizarHora, 1000);
 
-    function registrarAsistencia(tipo) {
+    async function registrarAsistencia(tipo) {
         let firma = null;
 
         if (tipo === 'salida') {
@@ -31,8 +31,6 @@ $(document).ready(function () {
                     icon: 'warning',
                     title: 'Firma requerida',
                     text: 'Debe firmar dentro del recuadro para poder registrar su salida.',
-                    confirmButtonText: 'Firmar ahora',
-                    confirmButtonColor: '#3085d6'
                 }).then(() => {
                     canvas.classList.add('border-danger');
                     canvas.scrollIntoView({ behavior: 'smooth' });
@@ -41,13 +39,53 @@ $(document).ready(function () {
             }
         }
 
+        // ?? Mostrar cargando
+        Swal.fire({
+            title: 'Registrando asistencia',
+            text: 'Obteniendo ubicación...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        let ubicacion;
+
+        try {
+            ubicacion = await obtenerUbicacion();
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Ubicación requerida',
+                html: `
+                    <p>${err}</p>
+                    <p>Por favor, revisa los permisos de ubicación y asegúrate de que el GPS esté encendido.</p>
+                    <p>Si el problema persiste, puedes intentar nuevamente.</p>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Reintentar',
+                cancelButtonText: 'Cerrar',
+                allowOutsideClick: false
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Reintentar obtener la ubicación
+                    registrarAsistencia(tipo);
+                }
+            });
+            return;
+        }
+
         fetch('registrar', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: JSON.stringify({ tipo: tipo, firma: firma })
+            body: JSON.stringify({
+                tipo: tipo,
+                firma: firma,
+                lat: ubicacion.lat,
+                lon: ubicacion.lon,
+                accuracy: ubicacion.accuracy,
+            })
         })
             .then(res => res.json())
             .then(data => {
@@ -67,6 +105,8 @@ $(document).ready(function () {
                         text: `Hora de entrada: ${data.hora}`,
                         timer: 2000,
                         showConfirmButton: false
+                    }).then(() => {
+                        window.location.reload();
                     });
                 }
                 if (data.tipo === 'salida' && data.cerrar_sesion) {

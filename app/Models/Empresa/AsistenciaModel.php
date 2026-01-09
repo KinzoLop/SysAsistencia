@@ -93,8 +93,8 @@ class AsistenciaModel extends Model
 
     public function registrarConFirma(array $data)
     {
-        $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, firma_path, user_created)
-                VALUES(:empleado_dni:, :fechahora_registro:, :tipo_evento:, :firma_path:, :user_created:)";
+        $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, firma_path, dispositivo_origen, latitud, longitud, precision_metros, observacion, user_created)
+                VALUES(:empleado_dni:, :fechahora_registro:, :tipo_evento:, :firma_path:, :dispositivo_origen:, :latitud:, :longitud:, :precision_metros:, :observacion:, :user_created:)";
         $this->db->query($sql, $data);
         return $this->db->affectedRows() > 0;
     }
