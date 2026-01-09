@@ -60,6 +60,12 @@ class ReportesController extends BaseController
         $spreadsheet = new Spreadsheet();
         $primeraHoja = true;
         foreach ($registrosPorMes as $mes => $registros) {
+
+            // 🔽 ORDENAR POR FECHA Y HORA (ASC)
+            usort($registros, function ($a, $b) {
+                return strtotime($a['fechahora_registro']) <=> strtotime($b['fechahora_registro']);
+            });
+
             if ($primeraHoja) {
                 $sheet = $spreadsheet->getActiveSheet();
                 $sheet->setTitle($mes);

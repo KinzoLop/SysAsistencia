@@ -5,6 +5,9 @@ $(document).ready(function () {
         dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>rtip',
         pageLength: 10,
         lengthMenu: [10, 20, 50, 100],
+        order: [
+            [2, 'asc']
+        ],
         stateSave: true,
         buttons: [
             {

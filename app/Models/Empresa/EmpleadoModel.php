@@ -40,7 +40,7 @@ class EmpleadoModel extends Model
      */
     public function selectArea()
     {
-        return $this->select('area as nombre')->get()->getResultArray();
+        return $this->distinct()->select('area as nombre')->get()->getResultArray();
     }
     /**
      * Reporte historial de asistencia
