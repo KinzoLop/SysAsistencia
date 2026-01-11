@@ -44,7 +44,7 @@ class ReportesController extends BaseController
         $asistenciaModel = new AsistenciaModel();
         $asistenciaModel->setDBConnection($db);
 
-        $asistencia = $asistenciaModel->historial(session()->get('empresa_contexto.ruc'));
+        $asistencia = $asistenciaModel->historialAsistencia(session()->get('empresa_contexto.ruc'));
 
         if (empty($asistencia)) {
             return redirect()->back()->with('error', 'No hay registros de asistencia.');
@@ -193,6 +193,166 @@ class ReportesController extends BaseController
             $sheet->getColumnDimension('E')->setWidth(40);
         }
 
+        $sheet->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd(
+            $filaEncabezado,
+            $filaEncabezado
+        );
+
+        $sheet->getPageSetup()
+            ->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)
+            ->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0);
+        $sheet->getPageMargins()->setTop(0.6);
+        $sheet->getPageMargins()->setBottom(0.6);
+        $sheet->getPageMargins()->setLeft(0.5);
+        $sheet->getPageMargins()->setRight(0.5);
+        $sheet->getPageSetup()->setHorizontalCentered(true);
+        $sheet->getHeaderFooter()->setOddFooter(
+            '&LReporte de asistencia&RGenerado: &D &T'
+        );
+
+        // Generar archivo
+        $writer = new Xlsx($spreadsheet);
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="asistencias_repote_general.xlsx"');
+        $writer->save('php://output');
+        exit;
+    }
+    /**
+     * Generar reporte del mes actual
+     */
+    public function exportarAsistenciaMesActual()
+    {
+        $db = $this->conectarDBEmpresa();
+        $asistenciaModel = new AsistenciaModel();
+        $asistenciaModel->setDBConnection($db);
+
+        $periodo_actual = date('m-Y');
+        list($mes, $anio) = explode('-', $periodo_actual);
+        $asistencia = $asistenciaModel->historialAsistenciaMes($mes);
+
+        if (empty($asistencia)) {
+            return redirect()->back()->with('error', 'No hay registros de asistencia.');
+        }
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->createSheet();
+        $sheet->setTitle($periodo_actual);
+        $sheet->mergeCells('A1:E1');
+        $sheet->mergeCells('A2:E2');
+        $sheet->mergeCells('A3:E3');
+        $sheet->mergeCells('A4:E4');
+
+        $sheet->setCellValue('A2', 'REPORTE DE ASISTENCIA');
+        $sheet->setCellValue('A3', 'Mes: ' . $mes);
+
+        $sheet->getStyle('A1:A3')->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'size' => 14,
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+        ]);
+
+        $sheet->getStyle("A4:E4")->applyFromArray([
+            'borders' => [
+                'bottom' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                ],
+            ],
+        ]);
+
+        // Encabezados
+        $filaEncabezado = 5;
+        $sheet->setCellValue("A$filaEncabezado", 'Empleado');
+        $sheet->setCellValue("B$filaEncabezado", 'Área');
+        $sheet->setCellValue("C$filaEncabezado", 'Fecha y hora');
+        $sheet->setCellValue("D$filaEncabezado", 'Evento');
+        $sheet->setCellValue("E$filaEncabezado", 'Firma');
+
+        // Estilos del encabezado
+        $sheet->getStyle("A$filaEncabezado:E$filaEncabezado")->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'size' => 12,
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                ],
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'F2F2F2'],
+            ],
+        ]);
+
+
+        $alturaImagenPx = 50;
+        $alturaFilaPt = 42;
+        $fila = $filaEncabezado + 1;
+        foreach ($asistencia as $row) {
+            $sheet->setCellValue("A$fila", $row['nombre_completo']);
+            $sheet->setCellValue("B$fila", $row['area']);
+            $sheet->setCellValue("C$fila", date("d/m/Y, h:i a", strtotime($row['fechahora_registro'])));
+            $sheet->setCellValue("D$fila", $row['tipo_evento']);
+
+            // Ajustar SIEMPRE la altura de la fila
+            $sheet->getRowDimension($fila)->setRowHeight($alturaFilaPt);
+
+            // Agregar firma si existe
+            if (!empty($row['firma_path'])) {
+                $rutaFirma = WRITEPATH . 'firmas/' . $row['firma_path']; // Ajusta según tu carpeta
+                if (file_exists($rutaFirma)) {
+                    $drawing = new Drawing();
+                    $drawing->setPath($rutaFirma);
+                    $drawing->setHeight($alturaImagenPx);
+                    $drawing->setCoordinates("E$fila");
+                    // Centramos mejor la firma
+                    $drawing->setOffsetX(10);
+                    $drawing->setOffsetY(5);
+                    $drawing->setWorksheet($sheet);
+                }
+            }
+            $fila++;
+        }
+        $ultimaFila = $fila - 1;
+        $sheet->getStyle("A$filaEncabezado:E$ultimaFila")->applyFromArray([
+            'alignment' => [
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ],
+            ],
+        ]);
+
+        for ($i = $filaEncabezado + 1; $i <= $ultimaFila; $i++) {
+            if ($i % 2 === 0) {
+                $sheet->getStyle("A$i:E$i")->applyFromArray([
+                    'fill' => [
+                        'fillType' => Fill::FILL_SOLID,
+                        'startColor' => ['rgb' => 'FAFAFA'],
+                    ],
+                ]);
+            }
+        }
+        // Ajuste de ancho de columnas
+        foreach (range('A', 'D') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+        $sheet->getColumnDimension('E')->setWidth(40);
         $sheet->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd(
             $filaEncabezado,
             $filaEncabezado

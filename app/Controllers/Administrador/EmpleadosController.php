@@ -50,7 +50,7 @@ class EmpleadosController extends BaseController
 
         $asistenciaModel = new AsistenciaModel();
         $asistenciaModel->setDBConnection($db);
-        $asistencia = $asistenciaModel->historial(session()->get('empresa_contexto.ruc'));
+        $asistencia = $asistenciaModel->historialAsistencia(session()->get('empresa_contexto.ruc'));
 
         return view('Administrador/viewAsistencias', [
             'asistencia' => $asistencia,
