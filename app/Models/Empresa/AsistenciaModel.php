@@ -110,4 +110,19 @@ class AsistenciaModel extends Model
             ->get()
             ->getResultArray();
     }
+    /**
+     * Metodo para traer todo el registro de asistencia del mes actual
+     */
+    public function historialAsistenciaMes()
+    {
+        $inicioMes = date('Y-m-01 00:00:00');
+        $finMes = date('Y-m-t 23:59:59');
+        return $this->select('CONCAT(empleado.nombres, " ", empleado.apellidos) as nombre_completo, empleado.area, asistencia.fechahora_registro, asistencia.tipo_evento, asistencia.firma_path, dispositivo_origen, latitud, longitud, asistencia.estado')
+            ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
+            ->where('asistencia.fechahora_registro >=', $inicioMes)
+            ->where('asistencia.fechahora_registro <=', $finMes)
+            ->orderBy('asistencia.fechahora_registro', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
 }

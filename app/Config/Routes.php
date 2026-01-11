@@ -49,3 +49,4 @@ $routes->get('firma/(:segment)/(:any)', 'Administrador\EmpleadosController::verI
 
 $routes->get('asistencia/data', 'Administrador\EmpleadosController::dataAsistencia');
 $routes->get('asistencia/exportar', 'Administrador\ReportesController::exportarAsistenciaPorMes');
+$routes->get('asistencia/exportarMesActual', 'Administrador\ReportesController::exportarAsistenciaMesActual');

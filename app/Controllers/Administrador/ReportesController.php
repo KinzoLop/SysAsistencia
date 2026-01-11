@@ -244,8 +244,23 @@ class ReportesController extends BaseController
         $sheet->mergeCells('A3:E3');
         $sheet->mergeCells('A4:E4');
 
+        $mesNombre = [
+            '01' => 'Enero',
+            '02' => 'Febrero',
+            '03' => 'Marzo',
+            '04' => 'Abril',
+            '05' => 'Mayo',
+            '06' => 'Junio',
+            '07' => 'Julio',
+            '08' => 'Agosto',
+            '09' => 'Septiembre',
+            '10' => 'Octubre',
+            '11' => 'Noviembre',
+            '12' => 'Diciembre'
+        ];
+
         $sheet->setCellValue('A2', 'REPORTE DE ASISTENCIA');
-        $sheet->setCellValue('A3', 'Mes: ' . $mes);
+        $sheet->setCellValue('A3', 'Mes: ' . $mesNombre[$mes]);
 
         $sheet->getStyle('A1:A3')->applyFromArray([
             'font' => [
@@ -372,11 +387,23 @@ class ReportesController extends BaseController
             '&LReporte de asistencia&RGenerado: &D &T'
         );
 
-        // Generar archivo
+        // Limpiar cualquier buffer previo
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+
         $writer = new Xlsx($spreadsheet);
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="asistencias_repote_general.xlsx"');
+        // Generar el archivo en memoria
+        ob_start();
         $writer->save('php://output');
-        exit;
+        $excelOutput = ob_get_clean();
+
+        $filename = 'asistencias_reporte_mes_actual_' . date('Ymd_His') . '.xlsx';
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->setHeader('Cache-Control', 'max-age=0')
+            ->setHeader('Pragma', 'public')
+            ->setBody($excelOutput);
     }
 }
