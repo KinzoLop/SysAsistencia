@@ -3,7 +3,7 @@ $(document).ready(function () {
     tablaReporte = $('#reporteAsistencia').DataTable({
         // dom: '<"top d-flex justify-content-between mb-2"lB>rtip',
         dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>rtip',
-        pageLength: 10,
+        pageLength: 20,
         lengthMenu: [10, 20, 50, 100],
         order: [
             [2, 'asc']
@@ -74,5 +74,30 @@ $(document).ready(function () {
         $('#asistencia_fecha').val('');
         tablaReporte.search('');
         tablaReporte.page('first').draw('page');
+    });
+    document.querySelectorAll('.btn-ver-mapa').forEach(button => {
+        button.addEventListener('click', (event) => {
+            const lat = parseFloat(event.target.getAttribute('data-lat'));
+            const lon = parseFloat(event.target.getAttribute('data-lon'));
+
+            // const offcanvas = new bootstrap.Offcanvas(document.getElementById('offcanvasBottom'));
+            // offcanvas.show();
+
+            // Generar la URL de Google Maps Embed para el mapa interactivo
+            const googleMapsEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=AIzaSyAhZs_i8zknrim8wJ7sT7e9Xt-TjrOj3z0&q=${lat},${lon}&zoom=15`;
+
+            // Crear el iframe y añadirlo al offcanvas
+            const mapElement = document.getElementById('map');
+            mapElement.innerHTML = `
+            <iframe 
+                src="${googleMapsEmbedUrl}" 
+                width="100%" 
+                height="300" 
+                frameborder="0" 
+                style="border:0;" 
+                allowfullscreen=""
+            ></iframe>
+        `;
+        });
     });
 })

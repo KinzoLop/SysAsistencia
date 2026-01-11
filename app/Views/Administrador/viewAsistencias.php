@@ -56,7 +56,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item btn btn-outline-primary">
+                                    <a href="<?= empresa_url('asistencia/exportarMesActual') ?>" class="dropdown-item btn btn-outline-primary">
                                         Reporte mensual
                                     </a>
                                 </li>
@@ -76,6 +76,7 @@
                         <th style="text-align:center">Área</th>
                         <th style="text-align:center">Fecha y hora</th>
                         <th style="text-align:center">Evento</th>
+                        <th>Ubicación</th>
                         <th style="text-align:center">Firma</th>
                     </tr>
                 </thead>
@@ -88,6 +89,11 @@
                                 <?= date("d/m/Y, h:i a", strtotime($valor['fechahora_registro'])) ?>
                             </td>
                             <td><?= $valor['tipo_evento'] ?></td>
+                            <td>
+                                <button class="btn btn-primary btn-sm btn-ver-mapa" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasStart" aria-controls="offcanvasStart" data-lat="<?= $valor['latitud'] ?>" data-lon="<?= $valor['longitud'] ?>">
+                                    Ver mapa
+                                </button>
+                            </td>
                             <td style="text-align: center;">
                                 <?php if ($valor['firma_path']): ?>
                                     <img src="<?= empresa_url('firma/' . $valor['firma_path']) ?>" alt="" srcset="" width="60" height="25">
@@ -97,6 +103,15 @@
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasStart" aria-labelledby="offcanvasStartLabel" style="visibility: hidden;" aria-hidden="true">
+                <div class="offcanvas-header">
+                    <h5 id="offcanvasBottomLabel" class="offcanvas-title">Ubicación registrada</h5>
+                    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <div id="map"></div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

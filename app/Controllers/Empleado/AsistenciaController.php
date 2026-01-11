@@ -109,12 +109,48 @@ class AsistenciaController extends BaseController
         $lon = (float) $data['lon'];
         $accuracy = (int) $data['accuracy'];
 
+        $dispositivo = $data['dispositivo_origen'] ?? null;
+        $dispositivoJson = null;
+        if (is_array($dispositivo)) {
+            $deviceNormalizado = [
+                'device' => [
+                    'type'      => $dispositivo['device']['type'] ?? null,
+                    'isTouch'   => $dispositivo['device']['isTouch'] ?? false,
+                    'isMobile'  => $dispositivo['device']['isMobile'] ?? false,
+                ],
+                'os' => [
+                    'name'      => $dispositivo['os']['name'] ?? null,
+                    'version'   => $dispositivo['os']['version'] ?? null,
+                    'platform'  => $dispositivo['os']['platform'] ?? null,
+                ],
+                'architecture' => [
+                    'cpu' => $dispositivo['architecture']['cpu'] ?? null,
+                ],
+                'browser' => [
+                    'name'      => $dispositivo['browser']['name'] ?? null,
+                    'version'   => $dispositivo['browser']['version'] ?? null,
+                    'engine'    => $dispositivo['browser']['engine'] ?? null,
+                ],
+                'screen' => [
+                    'width'         => $dispositivo['screen']['width'] ?? null,
+                    'height'        => $dispositivo['screen']['height'] ?? null,
+                    'pixelRatio'    => $dispositivo['screen']['pixelRatio'] ?? null,
+                ],
+                'network' => [
+                    'type' => $dispositivo['network']['type'] ?? null,
+                ]
+            ];
+
+            $dispositivoJson = json_encode($deviceNormalizado, JSON_UNESCAPED_UNICODE);
+        }
+
         $fechaHora = date('Y-m-d H:i:s');
         $AsistenciaModel->registrarConFirma([
             'empleado_dni'          => $dni,
             'fechahora_registro'    => $fechaHora,
             'tipo_evento'           => $evento,
             'firma_path'            => ($evento === 'entrada') ? null : $firmaPath,
+            'dispositivo_origen'    => $dispositivoJson,
             'latitud'               => $lat,
             'longitud'              => $lon,
             'precision_metros'      => $accuracy,

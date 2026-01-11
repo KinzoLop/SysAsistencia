@@ -99,11 +99,11 @@ class AsistenciaModel extends Model
         return $this->db->affectedRows() > 0;
     }
     /**
-     * Metodod para traer todo el registro de asistencia existente
+     * Metodo para traer todo el registro de asistencia existente
      */
-    public function historial(string $ruc)
+    public function historialAsistencia(string $ruc)
     {
-        return $this->select('CONCAT(empleado.nombres, " ", empleado.apellidos) as nombre_completo, empleado.area, asistencia.fechahora_registro, asistencia.tipo_evento, asistencia.firma_path, asistencia.estado')
+        return $this->select('CONCAT(empleado.nombres, " ", empleado.apellidos) as nombre_completo, empleado.area, asistencia.fechahora_registro, asistencia.tipo_evento, asistencia.firma_path, dispositivo_origen, latitud, longitud, asistencia.estado')
             ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
             ->where('empleado.ruc', $ruc)
             ->orderBy('empleado.nombres', 'DESC')

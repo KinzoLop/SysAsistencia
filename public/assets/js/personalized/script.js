@@ -20,7 +20,169 @@ $(document).ready(function () {
     }
     actualizarHora();
     setInterval(actualizarHora, 1000);
+    async function obtenerPerfilDispositivoJSON() {
 
+        const perfil = {
+            device: {
+                type: "Desconocido",
+                isTouch: false,
+                isMobile: false
+            },
+            os: {
+                name: "Desconocido",
+                version: "N/A",
+                platform: "Desconocida"
+            },
+            architecture: {
+                cpu: "Desconocida"
+            },
+            browser: {
+                name: "Desconocido",
+                version: "Desconocida",
+                engine: "Desconocido"
+            },
+            screen: {
+                width: screen.width,
+                height: screen.height,
+                pixelRatio: window.devicePixelRatio
+            },
+            hardware: {
+                memoryGB: navigator.deviceMemory ?? "N/A",
+                cpuCores: navigator.hardwareConcurrency ?? "N/A"
+            },
+            network: {
+                type:
+                    navigator.connection?.effectiveType ??
+                    navigator.mozConnection?.effectiveType ??
+                    navigator.webkitConnection?.effectiveType ??
+                    "unknown"
+            },
+            locale: {
+                language: navigator.language,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            },
+            capabilities: {
+                cookiesEnabled: navigator.cookieEnabled,
+                javaEnabled: navigator.javaEnabled?.() ?? false
+            },
+            source: {
+                clientHints: false,
+                userAgentFallback: true
+            }
+        };
+
+        // 🧠 Señales base
+        perfil.device.isTouch =
+            navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+
+        // 🟢 Client Hints
+        if (navigator.userAgentData?.getHighEntropyValues) {
+
+            const ch = await navigator.userAgentData.getHighEntropyValues([
+                "mobile",
+                "platform",
+                "platformVersion",
+                "architecture",
+                "bitness",
+                "fullVersionList"
+            ]);
+
+            perfil.source.clientHints = true;
+            perfil.source.userAgentFallback = false;
+
+            // OS + plataforma
+            perfil.os.name = ch.platform;
+            perfil.os.platform = ch.platform;
+
+            if (ch.platform === "Windows") {
+                const v = parseFloat(ch.platformVersion);
+                perfil.os.version = v >= 13 ? "11" : "10";
+            }
+
+            // Arquitectura
+            if (ch.architecture === "x86") {
+                perfil.architecture.cpu =
+                    ch.bitness === "64" ? "x64" : "x86";
+            } else {
+                perfil.architecture.cpu = ch.architecture.toUpperCase();
+            }
+
+            // Navegador
+            const browser = ch.fullVersionList.find(b => b.brand !== "Chromium");
+
+            perfil.browser.name = browser?.brand ?? "Chromium";
+            perfil.browser.version = browser?.version ?? "N/A";
+            perfil.browser.engine =
+                perfil.browser.name.includes("Chrome") ||
+                    perfil.browser.name.includes("Edge")
+                    ? "Chromium"
+                    : "Other";
+
+            // Tipo de dispositivo
+            const anchoMin = Math.min(screen.width, screen.height);
+
+            if (ch.mobile) {
+                perfil.device.type = "Smartphone";
+                perfil.device.isMobile = true;
+            } else if (!ch.mobile && perfil.device.isTouch && anchoMin <= 1024) {
+                perfil.device.type = "Tablet";
+            } else if (!ch.mobile && perfil.device.isTouch) {
+                perfil.device.type = "Desktop táctil";
+            } else {
+                perfil.device.type = "Desktop";
+            }
+
+        }
+        // 🔴 Fallback User-Agent
+        else {
+
+            const ua = navigator.userAgent;
+
+            // OS
+            if (/Windows NT/.test(ua)) perfil.os.name = "Windows";
+            else if (/Mac OS X/.test(ua)) perfil.os.name = "macOS";
+            else if (/Linux/.test(ua)) perfil.os.name = "Linux";
+            else if (/Android/.test(ua)) perfil.os.name = "Android";
+            else if (/iPhone|iPad/.test(ua)) perfil.os.name = "iOS";
+
+            perfil.os.platform = navigator.platform;
+
+            // Arquitectura
+            if (/arm|aarch64/i.test(ua)) perfil.architecture.cpu = "ARM64";
+            else if (/WOW64|Win64|x64|amd64/.test(ua)) perfil.architecture.cpu = "x64";
+            else perfil.architecture.cpu = "x86";
+
+            // Navegador + versión
+            if (/Chrome/.test(ua) && !/Edg/.test(ua)) perfil.browser.name = "Chrome";
+            else if (/Edg/.test(ua)) perfil.browser.name = "Edge";
+            else if (/Firefox/.test(ua)) perfil.browser.name = "Firefox";
+            else if (/Safari/.test(ua) && !/Chrome/.test(ua)) perfil.browser.name = "Safari";
+
+            perfil.browser.version =
+                ua.match(/(Chrome|Edg|Firefox|Version)\/([\d.]+)/)?.[2] ?? "N/A";
+
+            perfil.browser.engine =
+                perfil.browser.name === "Firefox"
+                    ? "Gecko"
+                    : perfil.browser.name === "Safari"
+                        ? "WebKit"
+                        : "Chromium";
+
+            // Tipo de dispositivo
+            const anchoMin = Math.min(screen.width, screen.height);
+
+            if (/Mobi|Android/i.test(ua)) {
+                perfil.device.type = "Smartphone";
+                perfil.device.isMobile = true;
+            } else if (perfil.device.isTouch && anchoMin <= 1024) {
+                perfil.device.type = "Tablet";
+            } else {
+                perfil.device.type = "Desktop";
+            }
+        }
+        // console.log("Perfil de dispositivo (JSON):", perfil);
+        return perfil;
+    }
     async function registrarAsistencia(tipo) {
         let firma = null;
 
@@ -48,9 +210,14 @@ $(document).ready(function () {
         });
 
         let ubicacion;
+        let deviceProfile;
 
         try {
+            // 📍 Ubicación
             ubicacion = await obtenerUbicacion();
+            // 🧠 Perfil del dispositivo
+            deviceProfile = await obtenerPerfilDispositivoJSON();
+
         } catch (err) {
             Swal.fire({
                 icon: 'error',
@@ -85,6 +252,7 @@ $(document).ready(function () {
                 lat: ubicacion.lat,
                 lon: ubicacion.lon,
                 accuracy: ubicacion.accuracy,
+                dispositivo_origen: deviceProfile
             })
         })
             .then(res => res.json())
