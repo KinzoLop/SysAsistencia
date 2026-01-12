@@ -43,6 +43,9 @@ $routes->group('Portal', ['filter' => 'AuthAdmin'], function ($routes) {
     $routes->get('dashboard', 'Administrador\DashboardController::index');
     $routes->get('usuarios', 'Administrador\UsuariosController::index');
     $routes->get('empleados', 'Administrador\EmpleadosController::index');
+    $routes->get('deshabilitar/(:any)', 'Administrador\EmpleadosController::deshabilitarEmpleado/$1');
+    $routes->get('habilitar/(:any)', 'Administrador\EmpleadosController::habilitarEmpleado/$1');
+    $routes->get('eliminar/(:any)', 'Administrador\EmpleadosController::eliminarEmpleado/$1');
     $routes->get('asistencias', 'Administrador\EmpleadosController::registroAsistencia');
 });
 $routes->get('firma/(:segment)/(:any)', 'Administrador\EmpleadosController::verImg/$1/$2');

@@ -31,10 +31,58 @@ class EmpleadosController extends BaseController
         $db = $this->conectarDBEmpresa();
         $empleadoModel = new EmpleadoModel();
         $empleadoModel->setDBConnection($db);
-        $listado = $empleadoModel->listado();
+        $listaEmpleados = $empleadoModel->listaEmpleados();
         return view('Administrador/viewEmpleados', [
-            'listaEmpleados' => $listado
+            'listaEmpleados' => $listaEmpleados
         ]);
+    }
+    /**
+     * Método para deshabilitar un empleado
+     */
+    public function deshabilitarEmpleado($dni)
+    {
+        $db = $this->conectarDBEmpresa();
+
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+        $estado = $empleadoModel->disabled($dni);
+        if (!$estado) {
+            return redirect()->to(empresa_url('Portal/empleados'))->with('mensaje', 'sucedió un error');
+        }
+        return redirect()->to(empresa_url('Portal/empleados'));
+    }
+    /**
+     * Método para habilitar un empleado
+     */
+    public function habilitarEmpleado($dni)
+    {
+        $db = $this->conectarDBEmpresa();
+
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+        $estado = $empleadoModel->enabled($dni);
+        if (!$estado) {
+            return redirect()->to(empresa_url('Portal/empleados'))->with('mensaje', 'sucedió un error');
+        }
+        return redirect()->to(empresa_url('Portal/empleados'));
+    }
+    /**
+     * 
+     */
+    public function eliminarEmpleado($dni)
+    {
+        $db = $this->conectarDBEmpresa();
+
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+        $estado = $empleadoModel->deleted_soft($dni);
+        if (!$estado) {
+            return redirect()->to(empresa_url('Portal/empleados'))->with('mensaje', 'sucedió un error');
+        }
+        return redirect()->to(empresa_url('Portal/empleados'));
     }
     /**
      * Método para listar el registro de asistencia con firma

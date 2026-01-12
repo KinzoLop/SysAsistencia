@@ -26,6 +26,8 @@ class EmpleadoModel extends Model
     protected $useTimestamps = true;
     protected $createdField  = 'created_at';
     protected $updatedField  = 'update_at';
+    protected $useSoftDeletes = true;
+    protected $deletedField  = 'deleted_at';
 
     protected $dbConnection;
 
@@ -33,6 +35,40 @@ class EmpleadoModel extends Model
     {
         $this->db = $db;
         return $this;
+    }
+    /**
+     * Vista general de todos los trabajadores
+     */
+    public function listaEmpleados()
+    {
+        return $this->select('dni, CONCAT(nombres, " ", apellidos) as nombre_empleado, telefono, email, area, estado')
+            ->where('deleted_at IS NULL', null, false)
+            ->get()->getResultArray();
+    }
+    /**
+     * Deshabilitar un empleado
+     */
+    public function disabled($dni): bool
+    {
+        $this->set('estado', 0)
+            ->where('dni', $dni)
+            ->update();
+        return $this->db->affectedRows() > 0;
+    }
+    /**
+     * Habilitar un empleado
+     */
+    public function enabled($dni): bool
+    {
+        $this->set('estado', 1)
+            ->where('dni', $dni)
+            ->update();
+        return $this->db->affectedRows() > 0;
+    }
+    public function deleted_soft($dni): bool
+    {
+        $this->delete($dni);
+        return $this->db->affectedRows() > 0;
     }
     /**
      * Reporte historial de asistencias
