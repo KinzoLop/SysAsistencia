@@ -47,7 +47,7 @@ class ReportesController extends BaseController
         $asistencia = $asistenciaModel->historialAsistencia(session()->get('empresa_contexto.ruc'));
 
         if (empty($asistencia)) {
-            return redirect()->back()->with('error', 'No hay registros de asistencia.');
+            return redirect()->to(empresa_url('Portal/asistencia'))->with('error', 'No hay registros de asistencia.');
         }
 
         // Agrupar registros por mes (YYYY-MM)
