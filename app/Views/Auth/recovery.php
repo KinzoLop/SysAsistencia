@@ -122,7 +122,7 @@
                                             </label>
                                         </div>
                                     </div> -->
-                                <button class="btn btn-primary d-grid w-100">Actualizar contraseña</button>
+                                <button type="submit" class="btn btn-primary d-grid w-100">Actualizar contraseña</button>
                             </form>
                         <?php endif; ?>
                         <p class="text-center">

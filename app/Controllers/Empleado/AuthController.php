@@ -322,7 +322,7 @@ class AuthController extends BaseController
             ]);
             if (!$validacion) {
                 log_message('error', 'Error de validación para enviar código OTP');
-                return redirect()->to(empresa_url('login'))->withInput();
+                return redirect()->to(empresa_url('recovery'))->withInput();
             }
 
             $empleado = $empleadoModel
@@ -330,7 +330,7 @@ class AuthController extends BaseController
                 ->first();
 
             if (!$empleado) {
-                return redirect()->to(empresa_url('login'))->with('error', 'No se pudo identificar al trabajador con el nickname y/o email ingresados, intente nuevamente.');
+                return redirect()->to(empresa_url('recovery'))->with('error', 'No se pudo identificar al trabajador con el nickname y/o email ingresados, intente nuevamente.');
             }
 
             $update_user = $empleadoModel
@@ -339,7 +339,7 @@ class AuthController extends BaseController
                 ->update();
 
             if (!$update_user) {
-                return redirect()->to(empresa_url('login'))->with('error', 'No se pudo actualizar la contraseña');
+                return redirect()->to(empresa_url('recovery'))->with('error', 'No se pudo actualizar la contraseña');
             }
             return redirect()->to('recovery')->with('success', 'Contraseña actualizada correctamente');
         }
