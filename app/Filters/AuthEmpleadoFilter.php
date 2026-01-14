@@ -12,7 +12,7 @@ class AuthEmpleadoFilter implements FilterInterface
     {
         $session = session();
         if (!$session->get('auth.isLoggedIn') || $session->get('auth.rol') !== 'empleado') {
-            return redirect()->to('login');
+            return redirect()->to(empresa_url('login'));
         }
     }
 
