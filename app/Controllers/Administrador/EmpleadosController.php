@@ -10,6 +10,7 @@ use App\Models\Empresa\AsistenciaModel;
 
 class EmpleadosController extends BaseController
 {
+    protected $helpers = ['form', 'empresa_url'];
     private function conectarDBEmpresa()
     {
         $empresaRuc = session('empresa_contexto.ruc');
@@ -35,6 +36,165 @@ class EmpleadosController extends BaseController
         return view('Administrador/viewEmpleados', [
             'listaEmpleados' => $listaEmpleados
         ]);
+    }
+    /**
+     * Método para registrar un nuevo empleado
+     */
+    public function agregarEmpleado()
+    {
+        $db = $this->conectarDBEmpresa();
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+        if ($this->request->getPost()) {
+            $dni = $this->request->getPost('nuevoEmpleado_dni');
+            $nombres = $this->request->getPost('nuevoEmpleado_nombre');
+            $apellidos = $this->request->getPost('nuevoEmpleado_apellido');
+            $correo = $this->request->getPost('nuevoEmpleado_email');
+            $telefono = $this->request->getPost('nuevoEmpleado_telef');
+            $area = $this->request->getPost('nuevoEmpleado_area');
+            $ruc = session()->get('empresa_contexto.ruc');
+
+            $validacion = $this->validate([
+                'nuevoEmpleado_dni' => [
+                    'rules' => 'required|numeric|exact_length[8]',
+                    'errors' => [
+                        'required' => 'Campo obligatorio',
+                        'numeric' => 'Solo se permite caracteres numéricos',
+                        'exact_length' => 'El dni debe contener 8 dígitos'
+                    ]
+                ],
+                'nuevoEmpleado_nombre' => [
+                    'rules' => 'required|alpha_space',
+                    'errors' => [
+                        'required' => 'Campo obligatorio',
+                        'alpha' => 'Solo se permite caracteres alfabéticos'
+                    ]
+                ],
+                'nuevoEmpleado_apellido' => [
+                    'rules' => 'required|alpha_space',
+                    'errors' => [
+                        'required' => 'Campo obligatorio',
+                        'alpha' => 'Solo se permite caracteres alfabéticos'
+                    ]
+                ],
+                'nuevoEmpleado_email' => [
+                    'rules' => 'permit_empty|valid_email',
+                    'errors' => [
+                        'valid_email' => 'Correo no válido'
+                    ]
+                ],
+                'nuevoEmpleado_telef' => [
+                    'rules' => 'permit_empty|numeric|exact_length[9]',
+                    'errors' => [
+                        'numeric' => 'Solo se permite caracteres numéricos',
+                        'exact_length' => 'El teléfono debe contener 9 dígitos'
+                    ]
+                ],
+                'nuevoEmpleado_area' => [
+                    'rules' => 'required',
+                    'errors' => [
+                        'required' => 'Seleccione un área',
+                    ]
+                ]
+            ]);
+            if (!$validacion) {
+                log_message('error', 'Error de validación para registrar empleado');
+                return redirect()->to(empresa_url('Portal/empleados'))->with('msg_new_empleado', 'Error de validación para registrar empleado')->withInput();
+            }
+
+            $data = [
+                'dni' => $dni,
+                'nombres' => $nombres,
+                'apellidos' => $apellidos,
+                'area' => $area,
+                'email' => $correo !== '' ? $correo : null,
+                'telefono' => $telefono !== '' ? $telefono : null,
+                'ruc' => $ruc,
+                'user_created' => session()->get('auth.nickname')
+            ];
+            $nuevoEmpleado = $empleadoModel->insertar($data);
+            if (!$nuevoEmpleado) {
+                return redirect()->to(empresa_url('Portal/empleados'))->with('mensaje', 'sucedió un error al registrar empleado');
+            }
+            return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Se registro exitosamente el nuevo empleado'
+            ]);
+        }
+    }
+    /**
+     * Método para editar un empleado
+     */
+    public function editarEmpleado()
+    {
+        $db = $this->conectarDBEmpresa();
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+        if ($this->request->getPost()) {
+            $dni = $this->request->getPost('editEmpleado_dni');
+            $correo = $this->request->getPost('editEmpleado_email');
+            $telefono = $this->request->getPost('editEmpleado_telef');
+            $area = $this->request->getPost('editEmpleado_area');
+            // $ruc = session()->get('empresa_contexto.ruc');
+
+            $validacion = $this->validate([
+                'editEmpleado_email' => [
+                    'rules' => 'permit_empty|valid_email',
+                    'errors' => [
+                        'valid_email' => 'Correo no válido'
+                    ]
+                ],
+                'editEmpleado_telef' => [
+                    'rules' => 'permit_empty|numeric|exact_length[9]',
+                    'errors' => [
+                        'numeric' => 'Solo se permite caracteres numéricos',
+                        'exact_length' => 'El teléfono debe contener 9 dígitos'
+                    ]
+                ],
+                'editEmpleado_area' => [
+                    'rules' => 'required',
+                    'errors' => [
+                        'required' => 'Seleccione un área',
+                    ]
+                ]
+            ]);
+            if (!$validacion) {
+                log_message('error', 'Error de validación para registrar empleado');
+                return redirect()->to(empresa_url('Portal/empleados'))->with('msg_edit_empleado', 'Error de validación al editar empleado')->withInput();
+            }
+
+            $data = [
+                'email' => $correo !== '' ? $correo : null,
+                'telefono' => $telefono !== '' ? $telefono : null,
+                'area' => $area,
+                'user_update' => session()->get('auth.nickname')
+            ];
+            $dataFiltrada = array_filter($data, fn($v) => $v !== null);
+
+            // control lógico: nada que actualizar
+            if (count($dataFiltrada) <= 2) {
+                // solo area + user_update
+                return redirect()
+                    ->to(empresa_url('Portal/empleados'))
+                    ->with('alerta', [
+                        'tipo' => 'info',
+                        'mensaje' => 'No se agregaron datos para actualizar'
+                    ]);
+            }
+            $editEmpleado = $empleadoModel->editar($dataFiltrada, $dni);
+            if (!$editEmpleado) {
+                return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'sucedió un error al editar empleado'
+                ]);
+            }
+            return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+                'tipo' => 'success',
+                'mensaje' => 'Se edito exitosamente el empleado'
+            ]);
+        }
     }
     /**
      * Método para deshabilitar un empleado

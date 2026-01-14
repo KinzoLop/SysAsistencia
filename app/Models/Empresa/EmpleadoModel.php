@@ -46,6 +46,23 @@ class EmpleadoModel extends Model
             ->get()->getResultArray();
     }
     /**
+     * Registrar un nuevo empleado
+     */
+    public function insertar($data): bool
+    {
+        $sql = "INSERT INTO empleado(dni, nombres, apellidos, email, telefono, area, ruc, user_created)
+                VALUES(:dni:, :nombres:, :apellidos:, :email:, :telefono:, :area:, :ruc:, :user_created:)";
+        $this->db->query($sql, $data);
+        return $this->db->affectedRows() > 0;
+    }
+    /**
+     * Editar un empleado
+     */
+    public function editar($data, $dni): bool
+    {
+        return $this->update($dni, $data);
+    }
+    /**
      * Deshabilitar un empleado
      */
     public function disabled($dni): bool

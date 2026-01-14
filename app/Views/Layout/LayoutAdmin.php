@@ -178,6 +178,9 @@
     <script src="<?= empresa_url('assets/js/libs/perfect-scrollbar/perfect-scrollbar.js') ?>"></script>
     <script src="<?= empresa_url('assets/js/menu.js') ?>"></script>
     <script src="<?= empresa_url('assets/js/main.js') ?>"></script>
+
+    <!-- Sweetalert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- DataTables -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
