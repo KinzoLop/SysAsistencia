@@ -341,7 +341,7 @@ class AuthController extends BaseController
             if (!$update_user) {
                 return redirect()->to(empresa_url('recovery'))->with('error', 'No se pudo actualizar la contraseña');
             }
-            return redirect()->to('recovery')->with('success', 'Contraseña actualizada correctamente');
+            return redirect()->to('recovery')->with('success', '<p>¡Listo! Tu contraseña se actualizó correctamente.</p><p style="margin: 0">Ahora puedes acceder a tu cuenta con tu nueva contraseña.</p>');
         }
 
         $empresaModel = new EmpresaModel();

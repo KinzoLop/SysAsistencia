@@ -50,7 +50,7 @@ class EmpleadosController extends BaseController
             $dni = $this->request->getPost('nuevoEmpleado_dni');
             $nombres = $this->request->getPost('nuevoEmpleado_nombre');
             $apellidos = $this->request->getPost('nuevoEmpleado_apellido');
-            $correo = $this->request->getPost('nuevoEmpleado_email');
+            $correo = strtolower($this->request->getPost('nuevoEmpleado_email'));
             $telefono = $this->request->getPost('nuevoEmpleado_telef');
             $area = $this->request->getPost('nuevoEmpleado_area');
             $ruc = session()->get('empresa_contexto.ruc');
@@ -134,7 +134,7 @@ class EmpleadosController extends BaseController
 
         if ($this->request->getPost()) {
             $dni = $this->request->getPost('editEmpleado_dni');
-            $correo = $this->request->getPost('editEmpleado_email');
+            $correo = strtolower($this->request->getPost('editEmpleado_email'));
             $telefono = $this->request->getPost('editEmpleado_telef');
             $area = $this->request->getPost('editEmpleado_area');
             // $ruc = session()->get('empresa_contexto.ruc');
@@ -161,29 +161,37 @@ class EmpleadosController extends BaseController
                 ]
             ]);
             if (!$validacion) {
-                log_message('error', 'Error de validación para registrar empleado');
+                log_message('error', 'Error de validación en editar empleado');
                 return redirect()->to(empresa_url('Portal/empleados'))->with('msg_edit_empleado', 'Error de validación al editar empleado')->withInput();
             }
 
             $data = [
                 'email' => $correo !== '' ? $correo : null,
                 'telefono' => $telefono !== '' ? $telefono : null,
-                'area' => $area,
-                'user_update' => session()->get('auth.nickname')
+                'area' => $area
             ];
             $dataFiltrada = array_filter($data, fn($v) => $v !== null);
 
-            // control lógico: nada que actualizar
-            if (count($dataFiltrada) <= 2) {
-                // solo area + user_update
-                return redirect()
-                    ->to(empresa_url('Portal/empleados'))
-                    ->with('alerta', [
-                        'tipo' => 'info',
-                        'mensaje' => 'No se agregaron datos para actualizar'
-                    ]);
+            $empleadoActual = $empleadoModel->select('email, telefono, area')->where('dni', $dni)->first();
+            if (!$empleadoActual) {
+                return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Empleado no encontrado'
+                ]);
             }
-            $editEmpleado = $empleadoModel->editar($dataFiltrada, $dni);
+
+            $dataCambios = array_diff_assoc(
+                $dataFiltrada,
+                array_intersect_key($empleadoActual, $dataFiltrada)
+            );
+            if (empty($dataCambios)) {
+                return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+                    'tipo' => 'info',
+                    'mensaje' => 'No se detectaron cambios para actualizar'
+                ]);
+            }
+            $dataCambios['user_update'] = session()->get('auth.nickname');
+            $editEmpleado = $empleadoModel->editar($dataCambios, $dni);
             if (!$editEmpleado) {
                 return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
                     'tipo' => 'error',

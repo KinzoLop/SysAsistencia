@@ -63,9 +63,6 @@
                             </a>
                         </div>
                         <!-- /Logo -->
-                        <h4 class="mb-2">Administración de asistencia</h4>
-                        <p class="mb-4">Ingrese los datos para reestablecer su contraseña</p>
-
                         <?php if (session()->get('error')) : ?>
                             <div class="alert alert-danger alert-dismissible" role="alert">
                                 <?= session()->get('error') ?>
@@ -85,11 +82,13 @@
                         <?php endif; ?>
 
                         <?php if (session()->get('success')): ?>
-                            <div class="alert alert-success alert-dismissible" role="alert">
+                            <div class="alert alert-success alert-dismissible" role="alert" style="color: green;">
                                 <?= session()->get('success') ?>
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         <?php else: ?>
+                            <h4 class="mb-2">Administración de asistencia</h4>
+                            <p class="mb-4">Ingrese los datos para reestablecer su contraseña</p>
                             <form id="formRecovery" class="mb-3" action="<?= empresa_url('recovery') ?>" method="POST">
                                 <div class="mb-3">
                                     <label for="recovery_nickname" class="form-label">Username</label>
@@ -126,7 +125,7 @@
                             </form>
                         <?php endif; ?>
                         <p class="text-center">
-                            <span>Si has actualizado tu contraseña, puedes iniciar sesión desde,</span>
+                            <span>Vuelve al iniciar sesión desde,</span>
                             <a href="<?= empresa_url('login') ?>">
                                 <b>aquí</b>
                             </a>
