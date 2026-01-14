@@ -283,11 +283,30 @@ class AuthController extends BaseController
 
     public function recovery()
     {
-        $db = $this->conectarDBEmpresa();
-        $empleadoModel = new EmpleadoModel();
-        $empleadoModel->setDBConnection($db);
+        $host = $this->request->getServer('HTTP_HOST');
+        $subdominio = explode('.', $host)[0];
+
+        $empresaModel = new EmpresaModel();
+        $empresa = $empresaModel->getEmpresaPorSubdominio($subdominio);
+
+        if (!$empresa) {
+            return response()->setStatusCode(404)->setBody(view('errors/empresa_no_existe'));
+        }
+
+        // Solo setear la sesión si no existe
+        if (!session()->has('empresa_contexto')) {
+            session()->set('empresa_contexto', [
+                'ruc'        => $empresa['ruc'],
+                'subdominio' => $empresa['subdominio'],
+                'logo'       => $empresa['logo']
+            ]);
+        }
 
         if ($this->request->getPost()) {
+            $db = $this->conectarDBEmpresa();
+            $empleadoModel = new EmpleadoModel();
+            $empleadoModel->setDBConnection($db);
+
             $nickname = $this->request->getPost('recovery_nickname');
             $email = $this->request->getPost('recovery_email');
             $pssword = $this->request->getPost('recovery_password');
@@ -301,10 +320,10 @@ class AuthController extends BaseController
                     ]
                 ],
                 'recovery_email' => [
-                    'rules' => 'required',
+                    'rules' => 'required|valid_email',
                     'errors' => [
                         'required' => 'Email obligatorio',
-                        'valid_email' => 'El email ingresaso es inválido'
+                        'valid_email' => 'El email ingresaso es inválido',
                     ]
                 ],
                 'recovery_password' => [
@@ -321,7 +340,7 @@ class AuthController extends BaseController
                 ],
             ]);
             if (!$validacion) {
-                log_message('error', 'Error de validación para enviar código OTP');
+                log_message('error', 'Error de validación al recuperar contraseña');
                 return redirect()->to(empresa_url('recovery'))->withInput();
             }
 
