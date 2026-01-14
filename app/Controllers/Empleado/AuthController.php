@@ -314,9 +314,11 @@ class AuthController extends BaseController
 
             $validacion = $this->validate([
                 'recovery_nickname' => [
-                    'rules' => 'required',
+                    'rules' => 'required|usuarioHabilitado|usuarioTieneEmail',
                     'errors' => [
                         'required' => 'Nickname obligatorio',
+                        'usuarioTieneEmail' => 'El usuario no tiene un correo asignado. <b>Comuniquese con el administrador</b>',
+                        'usuarioHabilitado' => 'El usuario se encuentra <b>Deshabilitado</b>'
                     ]
                 ],
                 'recovery_email' => [

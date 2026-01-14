@@ -96,7 +96,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="recovery_email" class="form-label">Email</label>
-                                    <input type="text" class="form-control" id="recovery_email" name="recovery_email" placeholder="Ingrese su correo" value="<?= old('recovery_email') ?>">
+                                    <input type="text" class="form-control" id="recovery_email" name="recovery_email" placeholder="Ingrese su correo">
                                 </div>
                                 <div class="mb-3 form-password-toggle">
                                     <label class="form-label" for="recovery_password">Nueva contraseña</label>
