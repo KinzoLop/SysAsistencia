@@ -12,7 +12,10 @@ class AuthAdminFilter implements FilterInterface
     {
         $session = session();
         if (!$session->get('auth.isLoggedIn') || !in_array($session->get('auth.rol'), ['superadmin', 'admin'])) {
-            return redirect()->to(empresa_url('login'));
+            // return redirect()->to(empresa_url('login'));
+            $host = $request->getServer('HTTP_HOST');
+            $scheme = $request->isSecure() ? 'https' : 'http';
+            return redirect()->to($scheme . '://' . $host . '/login');
         }
     }
 
