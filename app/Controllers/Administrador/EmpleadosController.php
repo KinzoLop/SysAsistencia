@@ -237,7 +237,7 @@ class EmpleadosController extends BaseController
         return redirect()->to(empresa_url('Portal/empleados'));
     }
     /**
-     * 
+     * Metodo Delete soft
      */
     public function eliminarEmpleado($dni)
     {
