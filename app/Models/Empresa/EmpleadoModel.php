@@ -41,7 +41,7 @@ class EmpleadoModel extends Model
      */
     public function listaEmpleados()
     {
-        return $this->select('dni, CONCAT(nombres, " ", apellidos) as nombre_empleado, telefono, email, area, estado')
+        return $this->select('dni, CONCAT(nombres, " ", apellidos) as nombre_empleado, telefono, email, area, nickname, estado')
             ->where('deleted_at IS NULL', null, false)
             ->get()->getResultArray();
     }
@@ -102,5 +102,15 @@ class EmpleadoModel extends Model
     public function selectTrabajador()
     {
         return $this->select('CONCAT(nombres, " ", apellidos) as nombre')->get()->getResultArray();
+    }
+    /**
+     * Registrar usuario y contraseña
+     */
+    public function registrarUsuarioForEmpleado($dni, $nickname): bool
+    {
+        return $this->set('nickname', $nickname)
+            ->set('pssword', password_hash($dni, PASSWORD_BCRYPT))
+            ->where('dni', $dni)
+            ->update();
     }
 }

@@ -115,9 +115,11 @@ function alertaEmpleado()
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
                                                     <div class="dropdown-menu" style="position: unset !important;">
-                                                        <a class="dropdown-item" href="javascript:void(0);">
-                                                            <i class='bx bx-user-plus me-1'></i> Generar usuario
-                                                        </a>
+                                                        <?php if (is_null($valor['nickname'])): ?>
+                                                            <a class="dropdown-item" href="<?= empresa_url('Portal/generarUsuario/' . $valor['dni']) ?>" target="_blank">
+                                                                <i class='bx bx-user-plus me-1'></i> Generar usuario
+                                                            </a>
+                                                        <?php endif; ?>
                                                         <!-- <a class="dropdown-item" href="javascript:void(0);">
                                                             <i class="bx bx-edit-alt me-1"></i> Editar
                                                         </a> -->

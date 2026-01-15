@@ -275,6 +275,38 @@ class EmpleadosController extends BaseController
         ]);
     }
     /**
+     * Método para generar el usuario de ingreso para un empleado
+     */
+    public function generarUsuario($dni)
+    {
+        helper('username');
+        $db = $this->conectarDBEmpresa();
+
+        $empleadoModel = new EmpleadoModel();
+        $empleadoModel->setDBConnection($db);
+
+        $datosEmpleado = $empleadoModel->select('nombres, apellidos')->where('dni', $dni)->where('estado', 1)->first();
+
+        if (!$datosEmpleado) {
+            log_message('error', "No se encontró empleado activo con DNI: $dni");
+        }
+
+        $username = nuevoNickname($datosEmpleado['nombres'], $datosEmpleado['apellidos']);
+
+        $usuario = $empleadoModel->registrarUsuarioForEmpleado($dni, $username);
+        if (!$usuario) {
+            return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'Sucedió un error al generar el usuario'
+            ]);
+        }
+        log_message('error', 'El nickname generado es: ' . $username);
+        return redirect()->to(empresa_url('Portal/empleados'))->with('alerta', [
+            'tipo' => 'success',
+            'mensaje' => 'Se generó el usuario correctamente'
+        ]);
+    }
+    /**
      * Ver imagen
      */
     public function verImg($carpeta, $archivo)
