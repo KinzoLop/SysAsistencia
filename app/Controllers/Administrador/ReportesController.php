@@ -47,7 +47,10 @@ class ReportesController extends BaseController
         $asistencia = $asistenciaModel->historialAsistencia(session()->get('empresa_contexto.ruc'));
 
         if (empty($asistencia)) {
-            return redirect()->to(empresa_url('Portal/asistencia'))->with('error', 'No hay registros de asistencia.');
+            return redirect()->to(empresa_url('Portal/asistencias'))->with('alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'No hay registros disponibles para exportar.'
+            ]);
         }
 
         // Agrupar registros por mes (YYYY-MM)
@@ -212,12 +215,24 @@ class ReportesController extends BaseController
             '&LReporte de asistencia&RGenerado: &D &T'
         );
 
-        // Generar archivo
+        // Limpiar cualquier buffer previo
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+
         $writer = new Xlsx($spreadsheet);
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="asistencias_repote_general.xlsx"');
+        // Generar el archivo en memoria
+        ob_start();
         $writer->save('php://output');
-        exit;
+        $excelOutput = ob_get_clean();
+
+        $filename = 'asistencias_reporte_general_' . date('Ymd_His') . '.xlsx';
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->setHeader('Cache-Control', 'max-age=0')
+            ->setHeader('Pragma', 'public')
+            ->setBody($excelOutput);
     }
     /**
      * Generar reporte del mes actual
@@ -233,7 +248,10 @@ class ReportesController extends BaseController
         $asistencia = $asistenciaModel->historialAsistenciaMes($mes);
 
         if (empty($asistencia)) {
-            return redirect()->back()->with('error', 'No hay registros de asistencia.');
+            return redirect()->to(empresa_url('Portal/asistencias'))->with('alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'No hay registros disponibles para exportar.'
+            ]);
         }
 
         $spreadsheet = new Spreadsheet();

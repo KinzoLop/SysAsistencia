@@ -138,4 +138,29 @@ $(document).ready(function () {
             alertaE.setAttribute('data-mensaje', '');
         }
     }
+    // Alerta Asistencia
+    const alertaA = document.getElementById('alertaAsistencia');
+    if (alertaA) {
+        const tipo = alertaA.getAttribute('data-tipo');
+        const mensaje = alertaA.getAttribute('data-mensaje');
+        if (mensaje && mensaje.trim() !== "" && tipo && tipo.trim() !== "") {
+            Swal.fire({
+                position: "top-end",
+                icon: tipo,
+                title: mensaje,
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true,
+                toast: true,
+                didOpen: (toast) => {
+                    const container = toast.closest('.swal2-container');
+                    if (container) {
+                        container.style.zIndex = '20000';
+                    }
+                }
+            });
+            alertaA.setAttribute('data-tipo', '');
+            alertaA.setAttribute('data-mensaje', '');
+        }
+    }
 })

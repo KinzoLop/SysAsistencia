@@ -1,7 +1,14 @@
 <?= $this->extend('Layout/LayoutAdmin') ?>
+<?php
+function alertaAsistencia()
+{
+    $alerta = session()->get('alerta');
+    return $alerta ? $alerta : ['tipo' => '', 'mensaje' => ''];
+}
+?>
 <?= $this->section('contenido') ?>
 <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Historial /</span> Asistencia</h4>
-<div class="card">
+<div class="card" id="alertaAsistencia" data-tipo="<?= alertaAsistencia()['tipo'] ?>" data-mensaje="<?= alertaAsistencia()['mensaje'] ?>">
     <h5 class="card-header">Filtros de búsqueda</h5>
     <div class="card-body">
         <div class="row">
@@ -51,7 +58,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" data-popper-placement="bottom-end" style="position: absolute; inset: 0px 0px auto auto; margin: 0px; transform: translate(0px, 41px);padding: 0 !important;">
                                 <li>
-                                    <a href="<?= empresa_url('asistencia/exportar') ?>" class="dropdown-item btn btn-outline-primary" target="_blank">
+                                    <a href="<?= empresa_url('asistencia/exportar') ?>" class="dropdown-item btn btn-outline-primary">
                                         Reporte general
                                     </a>
                                 </li>
