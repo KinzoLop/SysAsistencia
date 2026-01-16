@@ -46,6 +46,15 @@ class EmpleadoModel extends Model
             ->get()->getResultArray();
     }
     /**
+     * Vista de todos los usuarios
+     */
+    public function listaUsuarios()
+    {
+        return $this->select('dni, CONCAT(nombres, " ", apellidos) as nombre_empleado, nickname, estado')
+            ->where('deleted_at IS NULL', null, false)
+            ->get()->getResultArray();
+    }
+    /**
      * Registrar un nuevo empleado
      */
     public function insertar($data): bool
@@ -82,6 +91,9 @@ class EmpleadoModel extends Model
             ->update();
         return $this->db->affectedRows() > 0;
     }
+    /**
+     * Delete soft
+     */
     public function deleted_soft($dni): bool
     {
         $this->delete($dni);
