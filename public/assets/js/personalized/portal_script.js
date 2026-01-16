@@ -8,7 +8,6 @@ $(document).ready(function () {
         order: [
             [2, 'asc']
         ],
-        stateSave: true,
         buttons: [
             {
                 extend: 'excelHtml5',
@@ -80,26 +79,102 @@ $(document).ready(function () {
             const lat = parseFloat(event.target.getAttribute('data-lat'));
             const lon = parseFloat(event.target.getAttribute('data-lon'));
 
+            const dataInfo = event.target.getAttribute('data-info');
+
+            // Limpiar los elementos previos
+            const mapElement = document.getElementById('map');
+            const mapLinkElement = document.getElementById('map_link');
+            const deviceInfoElement = document.getElementById('device-info');
+            mapElement.innerHTML = '';
+            mapLinkElement.innerHTML = '';
+            deviceInfoElement.innerHTML = '';
             // const offcanvas = new bootstrap.Offcanvas(document.getElementById('offcanvasBottom'));
             // offcanvas.show();
 
-            // Generar la URL de Google Maps Embed para el mapa interactivo
-            const googleMapsEmbedUrl = `https://www.google.com/maps/embed/v1/place?key=AIzaSyAhZs_i8zknrim8wJ7sT7e9Xt-TjrOj3z0&q=${lat},${lon}&zoom=15`;
+            // Validar y obtener el mapa si las coordenadas son válidas
+            const mapImage = getMapImage(lat, lon);
+            if (!mapImage) {
+                deviceInfoElement.innerHTML = `<p><strong>Error:</strong> Las coordenadas no son válidas.</p>`;
+                return; // No continuar si hay un error con las coordenadas
+            }
 
-            // Crear el iframe y añadirlo al offcanvas
-            const mapElement = document.getElementById('map');
-            mapElement.innerHTML = `
-            <iframe 
-                src="${googleMapsEmbedUrl}" 
-                width="100%" 
-                height="300" 
-                frameborder="0" 
-                style="border:0;" 
-                allowfullscreen=""
-            ></iframe>
-        `;
+            // Agregar el mapa
+            mapElement.appendChild(mapImage);
+
+            // Validar y agregar el enlace de Google Maps
+            const mapLink = getMapLink(lat, lon);
+            mapLinkElement.appendChild(mapLink); // Colocarlo en el div adecuado
+
+            // Validar y mostrar los datos del dispositivo
+            const deviceInfo = getDeviceInfo(dataInfo);
+            if (!deviceInfo) {
+                deviceInfoElement.innerHTML = `<p><strong>Error:</strong> No se pudieron cargar los datos del dispositivo.</p>`;
+                return;
+            }
+
+            // Mostrar la información del dispositivo
+            displayDeviceInfo(deviceInfo, deviceInfoElement);
         });
     });
+
+    // Función para obtener la imagen del mapa
+    function getMapImage(lat, lon) {
+        if (isNaN(lat) || isNaN(lon)) return null;
+
+        const googleMapsEmbedUrl = `https://www.google.com/maps/api/staticmap?center=${lat},${lon}&zoom=15&size=300x300&markers=color:red|${lat},${lon}&key=AIzaSyAhZs_i8zknrim8wJ7sT7e9Xt-TjrOj3z0`;
+
+        const img = document.createElement('img');
+        img.src = googleMapsEmbedUrl;
+        img.width = '350';
+        img.height = '300';
+        img.frameborder = '0';
+        img.style.border = '1';
+        img.allowfullscreen = '';
+        return img;
+    }
+
+    // Función para obtener el enlace a Google Maps
+    function getMapLink(lat, lon) {
+        const mapLink = document.createElement('a');
+        mapLink.href = `https://www.google.com/maps?q=${lat},${lon}`;
+        mapLink.target = "_blank";  // Abrir en nueva pestaña
+        mapLink.className = "btn btn-outline-primary mt-2";  // Estilo para el enlace
+        mapLink.textContent = "Ver en Google Maps";  // Texto del enlace
+        return mapLink;
+    }
+
+    // Función para obtener la información del dispositivo
+    function getDeviceInfo(dataInfo) {
+        if (!dataInfo) return null;
+
+        try {
+            return JSON.parse(dataInfo); // Parsear a JSON
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // Función para mostrar la información del dispositivo
+    function displayDeviceInfo(deviceInfo, deviceInfoElement) {
+        deviceInfoElement.innerHTML = `
+        <h5>Información del dispositivo</h5>
+        <ul>
+            <li><strong>Tipo de dispositivo:</strong> ${deviceInfo.device.type}</li>
+            <li><strong>Touch:</strong> ${deviceInfo.device.istouch ? 'Sí' : 'No'}</li>
+            <li><strong>Móvil:</strong> ${deviceInfo.device.ismobile ? 'Sí' : 'No'}</li>
+            <li><strong>Sistema operativo:</strong> ${deviceInfo.os.name} (${deviceInfo.os.version})</li>
+            <li><strong>Plataforma:</strong> ${deviceInfo.os.platform}</li>
+            <li><strong>Arquitectura del CPU:</strong> ${deviceInfo.architecture.cpu || 'Desconocido'}</li>
+            <li><strong>Navegador:</strong> ${deviceInfo.browser.name} (${deviceInfo.browser.version})</li>
+            <li><strong>Motor del navegador:</strong> ${deviceInfo.browser.engine}</li>
+            <li><strong>Ancho de pantalla:</strong> ${deviceInfo.screen.width} px</li>
+            <li><strong>Alto de pantalla:</strong> ${deviceInfo.screen.height} px</li>
+            <li><strong>Relación de píxeles:</strong> ${deviceInfo.screen.pixelratio}</li>
+            <li><strong>Tipo de red:</strong> ${deviceInfo.network.type}</li>
+        </ul>
+    `;
+    }
+
     document.addEventListener('click', function (e) {
         const btn = e.target.closest('.btn-editar');
         if (!btn) return;

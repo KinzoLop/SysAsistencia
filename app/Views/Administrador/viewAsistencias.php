@@ -117,6 +117,8 @@ function alertaAsistencia()
                 </div>
                 <div class="offcanvas-body">
                     <div id="map"></div>
+                    <div id="map_link"></div>
+                    <div id="device-info" style="padding: 10px; font-size: 14px;text-wrap: auto;"></div>
                 </div>
             </div>
         </div>
