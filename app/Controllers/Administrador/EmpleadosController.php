@@ -266,12 +266,14 @@ class EmpleadosController extends BaseController
 
         $asistenciaModel = new AsistenciaModel();
         $asistenciaModel->setDBConnection($db);
+        $listaEmpleadosExport = $asistenciaModel->historialCabeceraTodos();
         $asistencia = $asistenciaModel->historialAsistencia(session()->get('empresa_contexto.ruc'));
 
         return view('Administrador/viewAsistencias', [
             'asistencia' => $asistencia,
             'areas' => $listaArea,
-            'empleados' => $listaEmpleados
+            'empleados' => $listaEmpleados,
+            'empleadosExport' => $listaEmpleadosExport
         ]);
     }
     /**

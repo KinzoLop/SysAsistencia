@@ -125,4 +125,40 @@ class AsistenciaModel extends Model
             ->get()
             ->getResultArray();
     }
+    /**
+     * Datos de cabecera para un trabajador por DNI
+     */
+    public function historialCabecera($dni)
+    {
+        return $this->select('CONCAT(empleado.nombres, " ", empleado.apellidos) as nombre_completo, empleado.area')
+            ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
+            ->where('empleado_dni', $dni)
+            ->get()
+            ->getResultArray();
+    }
+    /**
+     * Historial de asistencia de un trabajador por DNI y mes
+     */
+    public function historialAsistenciaDNI_Mes(string $dni, int $mes)
+    {
+        return $this->select('asistencia.tipo_evento, date(asistencia.fechahora_registro) as fecha, time(asistencia.fechahora_registro) as hora, asistencia.firma_path')
+            ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
+            ->where('empleado_dni', $dni)
+            ->where('month(fechahora_registro)', $mes)
+            ->orderBy('asistencia.fechahora_registro', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+    /**
+     * Datos de cabecera de todos los trabajadores del mes actual
+     */
+    public function historialCabeceraTodos()
+    {
+        return $this->select('DISTINCT(empleado.dni), CONCAT(empleado.nombres, " ", empleado.apellidos) as nombre_completo, empleado.area')
+            ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
+            ->where('empleado.estado', 1)
+            ->orderBy('empleado.nombres', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
 }
