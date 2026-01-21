@@ -10,7 +10,7 @@ function alertaEmpleado()
 <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Empleados /</span> Listado</h4>
 <div class="row mb-3" id="alertaEmpleado" data-tipo="<?= alertaEmpleado()['tipo'] ?>" data-mensaje="<?= alertaEmpleado()['mensaje'] ?>">
     <div class="col d-flex" style="justify-content: right;">
-        <div class="mt-3">
+        <div class="">
             <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                 <i class='bx bx-user-plus me-1'></i> Nuevo empleado
             </button>
@@ -87,6 +87,7 @@ function alertaEmpleado()
                         <table class="table table-hover m-0">
                             <thead style="border-top: 2px solid #d9dee3;">
                                 <tr>
+                                    <th>#</th>
                                     <th>DNI</th>
                                     <th>Nombres y apellidos</th>
                                     <th>Teléfono</th>
@@ -97,10 +98,13 @@ function alertaEmpleado()
                                 </tr>
                             </thead>
                             <tbody class="table-border-bottom-0">
-                                <?php foreach ($listaEmpleados as $key => $valor):
+                                <?php
+                                $indice_1 = 1;
+                                foreach ($listaEmpleados as $key => $valor):
                                     if ($valor['estado'] == 1) {
                                 ?>
                                         <tr>
+                                            <td><?= $indice_1 ?></td>
                                             <td><strong><?= $valor['dni'] ?></strong></td>
                                             <td><strong><?= $valor['nombre_empleado'] ?></strong></td>
                                             <td><?= $valor['telefono'] ?></td>
@@ -141,6 +145,7 @@ function alertaEmpleado()
                                             </td>
                                         </tr>
                                 <?php
+                                        $indice_1++;
                                     }
                                 endforeach;
                                 ?>
@@ -153,6 +158,7 @@ function alertaEmpleado()
                         <table class="table table-hover m-0">
                             <thead style="border-top: 2px solid #d9dee3;">
                                 <tr>
+                                    <th>#</th>
                                     <th>DNI</th>
                                     <th>Nombres y apellidos</th>
                                     <th>Email</th>
@@ -163,10 +169,13 @@ function alertaEmpleado()
                                 </tr>
                             </thead>
                             <tbody class="table-border-bottom-0">
-                                <?php foreach ($listaEmpleados as $key => $valor):
+                                <?php
+                                $indice_2 = 1;
+                                foreach ($listaEmpleados as $key => $valor):
                                     if ($valor['estado'] == 0) {
                                 ?>
                                         <tr>
+                                            <td><?= $indice_2 ?></td>
                                             <td><strong><?= $valor['dni'] ?></strong></td>
                                             <td><strong><?= $valor['nombre_empleado'] ?></strong></td>
                                             <td><?= $valor['telefono'] ?></td>
@@ -192,6 +201,7 @@ function alertaEmpleado()
                                             </td>
                                         </tr>
                                 <?php
+                                        $indice_2++;
                                     }
                                 endforeach;
                                 ?>
@@ -208,7 +218,6 @@ function alertaEmpleado()
         <h5 id="offcanvasEndLabel" class="offcanvas-title">Editar empleado</h5>
         <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-    <!-- <div class="offcanvas-body my-auto mx-0 flex-grow-0"> -->
     <div class="offcanvas-body mx-0 flex-grow-0">
         <form action="<?= empresa_url('Empleado/editar') ?>" method="post">
             <div class="mb-3">
@@ -220,11 +229,6 @@ function alertaEmpleado()
                 <input type="text" class="form-control" id="editEmpleado_nombre" name="editEmpleado_nombre" placeholder="Ingresa tus nombres" value="<?= old('editEmpleado_nombre') ?>" readonly>
                 <!-- <small class="text-danger"><?= session()->get('_ci_validation_errors.editEmpleado_nombre') ?? "" ?></small> -->
             </div>
-            <!-- <div class="mb-3">
-                    <label for="editEmpleado_apellido" class="form-label">Apellidos</label>
-                    <input type="text" class="form-control" id="editEmpleado_apellido" name="editEmpleado_apellido" placeholder="Ingresa tus apellidos" value="<?= old('editEmpleado_apellido') ?>">
-                    <small class="text-danger"><?= session()->get('_ci_validation_errors.editEmpleado_apellido') ?? "" ?></small>
-                </div> -->
             <div class="mb-3">
                 <label for="editEmpleado_email" class="form-label">Correo</label><small> (opcional)</small>
                 <input type="email" class="form-control" id="editEmpleado_email" name="editEmpleado_email" placeholder="name@ejemplo.com" value="<?= old('editEmpleado_email') ?>">
@@ -250,6 +254,5 @@ function alertaEmpleado()
             </button>
         </form>
     </div>
-    <!-- </div> -->
 </div>
 <?= $this->endSection() ?>

@@ -1,8 +1,9 @@
 let tablaReporte;
 $(document).ready(function () {
     tablaReporte = $('#reporteAsistencia').DataTable({
-        // dom: '<"top d-flex justify-content-between mb-2"lB>rtip',
-        dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>rtip',
+        // dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>rtip',
+        dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>' +
+            '<"export-info text-end mb-2">rtip',
         pageLength: 20,
         lengthMenu: [10, 20, 50, 100],
         order: [
@@ -28,6 +29,12 @@ $(document).ready(function () {
                 exportOptions: { columns: [0, 1, 2, 3] }
             }
         ],
+        initComplete: function () {
+            $('.export-info').html(
+                '<span class="badge bg-warning text-dark">' +
+                'ℹ️ La exportación con los botones <b>"Excel", "PDF", "Imprimir"</b> incluyen solo datos. (sin firmas)</small>'
+            );
+        },
         language: {
             url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/es-ES.json'
         }

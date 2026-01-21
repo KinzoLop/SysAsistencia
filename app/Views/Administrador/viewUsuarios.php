@@ -3,7 +3,7 @@
 <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Usuarios /</span> Listado</h4>
 <div class="row mb-3" id="alertaEmpleado" data-tipo="" data-mensaje="">
     <div class="col d-flex" style="justify-content: right;">
-        <div class="mt-3">
+        <div class="">
             <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                 <i class='bx bx-user-plus me-1'></i> Nuevo empleado
             </button>
@@ -85,25 +85,25 @@
                         <table class="table table-hover m-0">
                             <thead style="border-top: 2px solid #d9dee3;">
                                 <tr>
+                                    <th>#</th>
                                     <th>DNI</th>
                                     <th>Nombres y apellidos</th>
                                     <th>Nickname</th>
-                                    <!-- <th>Contraseña</th> -->
-                                    <!-- <th>Área</th> -->
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody class="table-border-bottom-0">
-                                <?php foreach ($listaUsuarios as $key => $valor):
-                                    if ($valor['nickname']) {
+                                <?php
+                                $indice_1 = 1;
+                                foreach ($listaUsuarios as $key => $valor):
+                                    if ($valor['nickname'] && $valor['estado'] === "1") {
                                 ?>
                                         <tr>
+                                            <td><?= $indice_1 ?></td>
                                             <td><strong><?= $valor['dni'] ?></strong></td>
                                             <td><strong><?= $valor['nombre_empleado'] ?></strong></td>
                                             <td><?= $valor['nickname'] ?></td>
-                                            <!-- <td><?= "" ?></td>
-                                            <td><?= "" ?></td> -->
                                             <td>
                                                 <span class="badge bg-success me-1" style="text-transform: unset;"><?= ($valor['nickname']) ? "Habilitado" : "" ?></span>
                                             </td>
@@ -118,27 +118,19 @@
                                                                 <i class='bx bx-user-plus me-1'></i> Generar usuario
                                                             </a>
                                                         <?php endif; ?>
-                                                        <!-- <a class="dropdown-item" href="javascript:void(0);">
-                                                            <i class="bx bx-edit-alt me-1"></i> Editar
-                                                        </a> -->
-                                                        <!-- <div class="mt-3"> -->
                                                         <a class="dropdown-item btn-editar" href="javascript:void(0);" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd"
-                                                            data-dni="<?= $valor['dni'] ?>"
-                                                            data-nombre="<?= esc($valor['nombre_empleado']) ?>"
-                                                            data-telefono="<?= esc($valor['telefono'] ?? '') ?>"
-                                                            data-email="<?= esc($valor['email'] ?? '') ?>"
-                                                            data-area="<?= "" ?>">
-                                                            <i class="bx bx-edit-alt me-1"></i> Editar
+                                                            data-dni="<?= $valor['dni'] ?>">
+                                                            <s><i class="bx bx-edit-alt me-1"></i> Restablecer contraseña</s>
                                                         </a>
-                                                        <!-- </div> -->
-                                                        <a class="dropdown-item" href="<?= empresa_url('Portal/deshabilitar/' . $valor['dni']) ?>">
+                                                        <!-- <a class="dropdown-item" href="<?= empresa_url('Portal/deshabilitar/' . $valor['dni']) ?>">
                                                             <i class='bx bx-user-x me-1'></i> Deshabilitar
-                                                        </a>
+                                                        </a> -->
                                                     </div>
                                                 </div>
                                             </td>
                                         </tr>
                                 <?php
+                                        $indice_1++;
                                     }
                                 endforeach;
                                 ?>
@@ -151,45 +143,32 @@
                         <table class="table table-hover m-0">
                             <thead style="border-top: 2px solid #d9dee3;">
                                 <tr>
+                                    <th>#</th>
                                     <th>DNI</th>
                                     <th>Nombres y apellidos</th>
                                     <th>Nickname</th>
-                                    <!-- <th>Teléfono</th>
-                                    <th>Área</th> -->
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody class="table-border-bottom-0">
-                                <?php foreach ($listaUsuarios as $key => $valor):
-                                    if (is_null($valor['nickname'])) {
+                                <?php
+                                $indice_2 = 1;
+                                foreach ($listaUsuarios as $key => $valor):
+                                    if (is_null($valor['nickname']) && $valor['estado'] === "1") {
                                 ?>
                                         <tr>
+                                            <td><?= $indice_2 ?></td>
                                             <td><strong><?= $valor['dni'] ?></strong></td>
                                             <td><strong><?= $valor['nombre_empleado'] ?></strong></td>
                                             <td><?= $valor['nickname'] ?></td>
-                                            <!-- <td><?= "" ?></td>
-                                            <td><?= "" ?></td> -->
                                             <td>
                                                 <span class="badge bg-warning me-1" style="text-transform: unset;"><?= is_null($valor['nickname']) ? "Pendiente" : "" ?></span>
                                             </td>
-                                            <td>
-                                                <div class="dropdown">
-                                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                                    </button>
-                                                    <div class="dropdown-menu" style="position: unset !important;">
-                                                        <a class="dropdown-item" href="<?= empresa_url('Portal/habilitar/' . $valor['dni']) ?>">
-                                                            <i class='bx bx-user-check me-1'></i> Habilitar
-                                                        </a>
-                                                        <a class="dropdown-item" href="<?= empresa_url('Portal/eliminar/' . $valor['dni']) ?>">
-                                                            <i class="bx bx-trash me-1"></i> Eliminar
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            </td>
+                                            <td>-</td>
                                         </tr>
                                 <?php
+                                        $indice_2++;
                                     }
                                 endforeach;
                                 ?>
@@ -202,30 +181,30 @@
                         <table class="table table-hover m-0">
                             <thead style="border-top: 2px solid #d9dee3;">
                                 <tr>
+                                    <th>#</th>
                                     <th>DNI</th>
                                     <th>Nombres y apellidos</th>
                                     <th>Nickname</th>
-                                    <!-- <th>Teléfono</th>
-                                    <th>Área</th> -->
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody class="table-border-bottom-0">
-                                <?php foreach ($listaUsuarios as $key => $valor):
+                                <?php
+                                $indice_3 = 1;
+                                foreach ($listaUsuarios as $key => $valor):
                                     if ($valor['nickname'] && $valor['estado'] === "0") {
                                 ?>
                                         <tr>
+                                            <td><?= $indice_3 ?></td>
                                             <td><strong><?= $valor['dni'] ?></strong></td>
                                             <td><strong><?= $valor['nombre_empleado'] ?></strong></td>
                                             <td><?= $valor['nickname'] ?></td>
-                                            <!-- <td><?= "" ?></td>
-                                            <td><?= "" ?></td> -->
                                             <td>
                                                 <span class="badge bg-danger me-1" style="text-transform: unset;"><?= $valor['nickname'] && $valor['estado'] === "0" ? "Deshabilitado" : "" ?></span>
                                             </td>
                                             <td>
-                                                <div class="dropdown">
+                                                <!-- <div class="dropdown">
                                                     <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
@@ -237,10 +216,12 @@
                                                             <i class="bx bx-trash me-1"></i> Eliminar
                                                         </a>
                                                     </div>
-                                                </div>
+                                                </div> -->
+                                                -
                                             </td>
                                         </tr>
                                 <?php
+                                        $indice_3++;
                                     }
                                 endforeach;
                                 ?>
