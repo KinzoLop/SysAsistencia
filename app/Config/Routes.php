@@ -57,3 +57,10 @@ $routes->get('asistencia/data', 'Administrador\EmpleadosController::dataAsistenc
 $routes->get('asistencia/exportar', 'Administrador\ReportesController::exportarAsistenciaPorMes');
 $routes->get('asistencia/exportarDNImes/(:any)', 'Administrador\ReportesController::exportarAsistenciaDNI_Mes/$1');
 $routes->get('asistencia/exportarMesActual', 'Administrador\ReportesController::exportarAsistenciaGeneralMesActual');
+
+/**
+ * DashBoard KPIs - Datos en formato JSON
+ **/
+$routes->get('dashboard/getHorasTrabajadasJSON', 'Administrador\DashboardController::getHorasTrabajadasJSON');
+$routes->get('dashboard/getActivosJSON', 'Administrador\DashboardController::getActivosHoyJSON');
+$routes->get('dashboard/entradasSalidasJSON', 'Administrador\DashboardController::getEntradasSalidasJSON');

@@ -64,6 +64,9 @@
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <!-- <script src="../assets/js/config.js"></script> -->
+
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="<?= empresa_url('assets/css/personalized/style.css') ?>">
 </head>
 
 <body>
@@ -196,7 +199,13 @@
     <!-- <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script> -->
     <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
 
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
     <script src="<?= empresa_url('assets/js/personalized/portal_script.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/personalized/dashboard.js') ?>"></script>
+
 </body>
 
 </html>

@@ -161,4 +161,131 @@ class AsistenciaModel extends Model
             ->get()
             ->getResultArray();
     }
+
+    /******************************************
+     * Funciones para DashBoard Administrador *
+     ******************************************/
+    /**
+     * Función para obtener los asistentes activos de hoy
+     */
+    public function ActivosHoy()
+    {
+        $sql = "SELECT 
+                    a.empleado_dni,
+                    CONCAT(e.nombres, ' ', e.apellidos) AS nombre_trabajador,
+                    a.fechahora_registro
+                FROM asistencia a
+                INNER JOIN (
+                    SELECT 
+                        empleado_dni,
+                        MAX(fechahora_registro) AS ultima_fecha
+                    FROM asistencia
+                    GROUP BY empleado_dni
+                ) ult 
+                    ON a.empleado_dni = ult.empleado_dni
+                AND a.fechahora_registro = ult.ultima_fecha
+                INNER JOIN empleado e 
+                    ON e.dni = a.empleado_dni
+                WHERE a.tipo_evento = 'entrada'";
+        return $this->db->query($sql)->getResultArray();
+    }
+    /**
+     * Función para obtener entradas y salidas del día
+     */
+    public function EntradasSalidasHoy()
+    {
+        return $this->select('asistencia.tipo_evento, COUNT(*) as total')
+            ->where('DATE(fechahora_registro)', date('Y-m-d'))
+            ->groupBy('asistencia.tipo_evento')
+            ->get()
+            ->getResultArray();
+    }
+    /**
+     * Funci´´on para obtener entradas, salidas y pendientes del día
+     */
+    public function getEntradasSalidas($fecha_inicio = null, $fecha_fin = null)
+    {
+        $fecha_inicio ??= date('Y-m-d 00:00:00');
+        $fecha_fin ??= date('Y-m-d 23:59:59');
+
+        $sql = "SELECT
+                SUM(tipo_evento = 'entrada') AS entradas,
+                SUM(tipo_evento = 'salida') AS salidas,
+                SUM(tipo_evento = 'entrada') - SUM(tipo_evento = 'salida') AS pendientes
+            FROM asistencia
+            WHERE fechahora_registro BETWEEN ? AND ?";
+
+        return $this->db->query($sql, [$fecha_inicio, $fecha_fin])->getRowArray();
+    }
+    /**
+     * Horas trabajadas por empleado en el día
+     */
+    public function getHorasTrabajadas($desde, $hasta)
+    {
+        $sql = "WITH eventos AS (
+                SELECT
+                    empleado_dni,
+                    fechahora_registro,
+                    tipo_evento,
+                    DATE(fechahora_registro) AS fecha,
+                    LEAD(fechahora_registro) OVER (
+                        PARTITION BY empleado_dni
+                        ORDER BY fechahora_registro
+                    ) AS siguiente_fecha,
+                    LEAD(tipo_evento) OVER (
+                        PARTITION BY empleado_dni
+                        ORDER BY fechahora_registro
+                    ) AS siguiente_evento,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY empleado_dni, DATE(fechahora_registro)
+                        ORDER BY fechahora_registro
+                    ) AS orden_dia
+                FROM asistencia
+                ),
+                intervalos AS (
+                SELECT
+                    empleado_dni,
+                    fecha,
+                    CASE
+                        WHEN tipo_evento = 'entrada'
+                            THEN fechahora_registro
+                        WHEN tipo_evento = 'salida'
+                                AND orden_dia = 1
+                            THEN TIMESTAMP(fecha, '00:00:00')
+                        END AS inicio,
+
+                    CASE
+                        WHEN tipo_evento = 'entrada'
+                            AND siguiente_evento = 'salida'
+                            THEN LEAST(
+                                siguiente_fecha,
+                                TIMESTAMP(fecha, '23:59:59')
+                            )
+
+                        WHEN tipo_evento = 'entrada'
+                            AND siguiente_evento IS NULL
+                            THEN LEAST(
+                                NOW(),
+                                TIMESTAMP(fecha, '23:59:59')
+                            )
+
+                        WHEN tipo_evento = 'salida'
+                            THEN fechahora_registro
+                    END AS fin
+                FROM eventos
+                )
+                SELECT
+                empleado_dni,
+                concat(empleado.nombres, ' ', empleado.apellidos) as nombre_trabajador,
+                fecha,
+                ROUND(SUM(TIMESTAMPDIFF(SECOND, inicio, fin)) / 3600, 2) AS horas
+                FROM intervalos
+                LEFT JOIN empleado ON intervalos.empleado_dni = empleado.dni
+                WHERE inicio IS NOT NULL
+                AND fin IS NOT NULL
+                AND fin > inicio
+                GROUP BY empleado_dni, fecha
+                ORDER BY empleado_dni, fecha";
+        return $this->db->query($sql, [$desde, $hasta])->getResultArray();
+    }
 }

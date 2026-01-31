@@ -1,0 +1,116 @@
+.estado-activo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: #2e7d32;
+}
+
+.estado-activo::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background-color: #2e7d32;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(46, 125, 50, 0.8);
+}
+
+.tooltip-css {
+    position: relative;
+    cursor: pointer;
+}
+
+/* Caja del tooltip */
+.tooltip-css .tooltip-box {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    background: #323232;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 9999;
+}
+
+/* Flecha */
+.tooltip-css .tooltip-box::after {
+    content: "";
+    position: absolute;
+    border-style: solid;
+}
+
+/* TOP */
+.tooltip-top .tooltip-box {
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+}
+
+.tooltip-top .tooltip-box::after {
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px 6px 0 6px;
+    border-color: #323232 transparent transparent transparent;
+}
+
+/* BOTTOM */
+.tooltip-bottom .tooltip-box {
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px);
+}
+
+.tooltip-bottom .tooltip-box::after {
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 0 6px 6px 6px;
+    border-color: transparent transparent #323232 transparent;
+}
+
+/* RIGHT */
+.tooltip-right .tooltip-box {
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+}
+
+.tooltip-right .tooltip-box::after {
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 6px 6px 6px 0;
+    border-color: transparent #323232 transparent transparent;
+}
+
+/* LEFT */
+.tooltip-left .tooltip-box {
+    right: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%) translateX(4px);
+}
+
+.tooltip-left .tooltip-box::after {
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 6px 0 6px 6px;
+    border-color: transparent transparent transparent #323232;
+}
+
+/* Hover */
+.tooltip-css:hover .tooltip-box {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Ajuste por dirección */
+.tooltip-right:hover .tooltip-box,
+.tooltip-left:hover .tooltip-box {
+    transform: translateY(-50%) translateX(0);
+}

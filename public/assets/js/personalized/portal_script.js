@@ -43,6 +43,10 @@ $(document).ready(function () {
         fn => !fn.name || fn.name !== 'filtroPersonalizado'
     );
     $.fn.dataTable.ext.search.push(function filtroPersonalizado(settings, data) {
+        // 👇 SOLO aplicar a la tabla de asistencia
+        if (settings.nTable.id !== 'tbl_asistencia') {
+            return true;
+        }
 
         // Columnas (según tu tabla)
         const nombre = data[0].toLowerCase();
