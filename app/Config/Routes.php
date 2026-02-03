@@ -48,6 +48,7 @@ $routes->group('Portal', ['filter' => 'AuthAdmin'], function ($routes) {
     $routes->get('generarUsuario/(:any)', 'Administrador\EmpleadosController::generarUsuario/$1');
     $routes->get('eliminar/(:any)', 'Administrador\EmpleadosController::eliminarEmpleado/$1');
     $routes->get('asistencias', 'Administrador\EmpleadosController::registroAsistencia');
+    $routes->get('jornadas', 'Administrador\JornadasController::index');
 });
 $routes->post('Empleado/registrar', 'Administrador\EmpleadosController::agregarEmpleado');
 $routes->post('Empleado/editar', 'Administrador\EmpleadosController::editarEmpleado');
@@ -55,8 +56,10 @@ $routes->get('firma/(:segment)/(:any)', 'Administrador\EmpleadosController::verI
 
 $routes->get('asistencia/data', 'Administrador\EmpleadosController::dataAsistencia');
 $routes->get('asistencia/exportar', 'Administrador\ReportesController::exportarAsistenciaPorMes');
-$routes->get('asistencia/exportarDNImes/(:any)', 'Administrador\ReportesController::exportarAsistenciaDNI_Mes/$1');
+$routes->get('asistencia/exportarDNImes/(:any)', 'Administrador\ReportesController::exportarAsistenciaDNI_MesActual/$1');
 $routes->get('asistencia/exportarMesActual', 'Administrador\ReportesController::exportarAsistenciaGeneralMesActual');
+$routes->get('asistencia/exportarDNIAnioMes/(:any)/(:any)', 'Administrador\ReportesController::exportarAsistenciaDNI_AnioMes/$1/$2');
+$routes->get('asistencia/aniosPorTrabajador/(:any)', 'Administrador\ReportesController::AniosPorTrabajador/$1');
 
 /**
  * DashBoard KPIs - Datos en formato JSON

@@ -428,7 +428,7 @@ class ReportesController extends BaseController
     /**
      * Generar reporte por trabajador DNI y mes actual
      */
-    public function exportarAsistenciaDNI_Mes(string $dni)
+    public function exportarAsistenciaDNI_MesActual(string $dni)
     {
         $db = $this->conectarDBEmpresa();
         $asistenciaModel = new AsistenciaModel();
@@ -563,6 +563,147 @@ class ReportesController extends BaseController
             ->setBody($excelOutput);
     }
     /**
+     * Generar reporte por trabajador DNI y un mes específico
+     *
+     * $data = ['dni' => '87948749', 'anio_mes' => '2026-01']
+     */
+    public function exportarAsistenciaDNI_AnioMes($dni, $anio_mes)
+    {
+        $db = $this->conectarDBEmpresa();
+        $asistenciaModel = new AsistenciaModel();
+        $asistenciaModel->setDBConnection($db);
+
+        $plantilla = WRITEPATH . 'formatos/Control_asistencia_dni_mes.xlsx';
+
+        if (!is_readable($plantilla)) {
+            log_message('error', 'No se puede leer la plantilla Excel en ' . $plantilla);
+            throw new \RuntimeException('No se puede leer la plantilla Excel');
+        }
+
+        $spreadsheet = IOFactory::load($plantilla);
+        $worksheet = $spreadsheet->getActiveSheet();
+
+        // LIMPIAR CABECERA
+        $worksheet->setCellValue("C8", "");
+        $worksheet->setCellValue("C11", "");
+        $worksheet->setCellValue("C12", "");
+        $worksheet->setCellValue("C13", "");
+
+        list($anio, $mes) = explode('-', $anio_mes);
+
+        $Cabecera = $asistenciaModel->historialCabecera($dni);
+        if (empty($Cabecera)) {
+            return redirect()->to(empresa_url('Portal/asistencias'))->with('alerta', [
+                'tipo' => 'error',
+                'mensaje' => 'El trabajador seleccionado no está registrado.'
+            ]);
+        }
+
+        $mesNombre = [
+            '01' => 'Enero',
+            '02' => 'Febrero',
+            '03' => 'Marzo',
+            '04' => 'Abril',
+            '05' => 'Mayo',
+            '06' => 'Junio',
+            '07' => 'Julio',
+            '08' => 'Agosto',
+            '09' => 'Septiembre',
+            '10' => 'Octubre',
+            '11' => 'Noviembre',
+            '12' => 'Diciembre'
+        ];
+
+
+        $cabeceraMes = $mesNombre[$mes] . " " . $anio;
+        foreach ($Cabecera as $dato) {
+            $worksheet->setCellValue("C8", $cabeceraMes);
+            $worksheet->setCellValue("C11", $dato['nombre_completo']);
+            $worksheet->setCellValue("C12", $dni);
+            $worksheet->setCellValue("C13", $dato['area']);
+        }
+
+        $worksheet->getStyle('B8:C8')->getFont()->setBold(true);
+        $worksheet->getStyle("C6:C13")->applyFromArray([
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical'   => Alignment::VERTICAL_CENTER,
+            ]
+        ]);
+
+        $alturaImagenPx = 50;
+        $alturaFilaPt = 42;
+        $fila = 16;
+
+        $listaAsistencia = $asistenciaModel->historialAsistenciaDNI_AnioMes($dni, $anio, $mes);
+        if (empty($listaAsistencia)) {
+            return redirect()->to(empresa_url('Portal/asistencias'))
+                ->with('alerta', [
+                    'tipo' => 'error',
+                    'mensaje' => 'Este trabajador no tiene registros de asistencia.'
+                ]);
+        }
+
+        foreach ($listaAsistencia as $value) {
+            $tipoEvento = strtolower($value['tipo_evento']); // entrada / salida
+
+            $worksheet->setCellValue("B$fila", $value['tipo_evento']);
+            $worksheet->setCellValue("C$fila", date('d-m-Y', strtotime($value['fecha'])));
+            $worksheet->setCellValue("D$fila", date('h:i a', strtotime($value['hora'])));
+            // Ajustar SIEMPRE la altura de la fila
+            $worksheet->getRowDimension($fila)->setRowHeight($alturaFilaPt);
+
+            $borderStyle = ($tipoEvento === 'salida') ? Border::BORDER_MEDIUM : Border::BORDER_THIN;
+            $worksheet->getStyle("B$fila:E$fila")->applyFromArray([
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_CENTER,
+                    'vertical'   => Alignment::VERTICAL_CENTER,
+                ],
+                'borders' => [
+                    'bottom' => [
+                        'borderStyle' => $borderStyle
+                    ],
+                ]
+            ]);
+
+            // Agregar firma si existe
+            if (!empty($value['firma_path'])) {
+                $rutaFirma = WRITEPATH . 'firmas/' . $value['firma_path']; // Ajusta según tu carpeta
+                if (file_exists($rutaFirma)) {
+                    $drawing = new Drawing();
+                    $drawing->setPath($rutaFirma);
+                    $drawing->setHeight($alturaImagenPx);
+                    $drawing->setCoordinates("E$fila");
+                    // Centramos mejor la firma
+                    $drawing->setOffsetX(10);
+                    $drawing->setOffsetY(5);
+                    $drawing->setWorksheet($worksheet);
+                }
+            }
+            $fila++;
+        }
+
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+
+        ob_start();
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        $excelOutput = ob_get_clean();
+
+        $spreadsheet->disconnectWorksheets();
+        unset($spreadsheet);
+
+        $filename = 'asistencias_reporte_' . $dni . '_' . $mesNombre[$mes] . $anio . '_' . time() . '.xlsx';
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->setHeader('Cache-Control', 'max-age=0')
+            ->setHeader('Pragma', 'public')
+            ->setBody($excelOutput);
+    }
+    /**
      * Generar general de trabajadores mes actual
      */
     public function exportarAsistenciaGeneralMesActual()
@@ -672,7 +813,6 @@ class ReportesController extends BaseController
                 $fila++;
             }
 
-
             // 📌 Mover hoja al libro final
             $sheet->setTitle(substr($emp['nombre_completo'], 0, 28));
             $spreadsheetFinal->addExternalSheet($sheet);
@@ -682,32 +822,6 @@ class ReportesController extends BaseController
             unset($tmpSpreadsheet);
         }
 
-        /*
-        $baseSpreadsheet = IOFactory::load($plantilla);
-        $plantillaSheet = $baseSpreadsheet->getActiveSheet();
-
-        // Nuevo libro final
-        $spreadsheet = new Spreadsheet();
-        $spreadsheet->removeSheetByIndex(0); // eliminar hoja vacía
-
-        foreach ($listaEmpleados as $index => $emp) {
-            $dni = $emp['dni'];
-            //$listaAsistencia = $asistenciaModel->historialAsistenciaDNI_Mes($dni, $mes);
-
-            $sheet = new Worksheet($spreadsheet, $index + 1);
-            $spreadsheet->addSheet($sheet, $index);
-
-            // Agregar datos del trabajador
-            $sheet->setCellValue("A1", $emp['nombre_completo']);
-            $sheet->setCellValue("A2", $dni);
-            $sheet->setCellValue("A3", $emp['area']);
-        }
-
-        // Limpiar memoria plantilla base
-        $baseSpreadsheet->disconnectWorksheets();
-        unset($baseSpreadsheet);
-
-        */
         // Preparar salida
         if (ob_get_length()) {
             ob_end_clean();
@@ -731,5 +845,19 @@ class ReportesController extends BaseController
             ->setHeader('Cache-Control', 'max-age=0')
             ->setHeader('Pragma', 'public')
             ->setBody($excelOutput);
+    }
+    /**
+     * Devuelve los años en que se registró asistencias en JSON
+     */
+    public function AniosPorTrabajador($dni)
+    {
+        $db = $this->conectarDBEmpresa();
+        $asistencia = new AsistenciaModel();
+        $asistencia->setDBConnection($db);
+
+        $anios = $asistencia->getAniosAsistencia_DNI($dni);
+        return $this->response->setJSON([
+            'data' => $anios
+        ]);
     }
 }

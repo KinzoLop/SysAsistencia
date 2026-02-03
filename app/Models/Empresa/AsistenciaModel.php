@@ -34,6 +34,16 @@ class AsistenciaModel extends Model
         return $this;
     }
     /**
+     * Devuelve los años donde se registraron los eventos de ingreso y salida por trabajador
+     */
+    public function getAniosAsistencia_DNI(string $dni)
+    {
+        return $this->select('distinct(year(fechahora_registro)) as anio')
+            ->where('empleado_dni', $dni)
+            ->get()
+            ->getResultArray();
+    }
+    /**
      * Último evento registrado
      */
     public function ultimoEvento(string $dni)
@@ -82,15 +92,6 @@ class AsistenciaModel extends Model
     /**
      * Función para registrar un nuevo evento de asistencia
      *************************************************************/
-
-    // public function registrar(array $data)
-    // {
-    //     $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, user_created)
-    //             VALUES(:empleado_dni:, :fechahora_registro:, :tipo_evento:, :user_created:)";
-    //     $this->db->query($sql, $data);
-    //     return $this->db->affectedRows() > 0;
-    // }
-
     public function registrarConFirma(array $data)
     {
         $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, firma_path, dispositivo_origen, latitud, longitud, precision_metros, observacion, user_created)
@@ -150,6 +151,20 @@ class AsistenciaModel extends Model
             ->getResultArray();
     }
     /**
+     * Historial de asistencia de acuerdo al año y mes requerido
+     */
+    public function historialAsistenciaDNI_AnioMes(string $dni, string $anio, string $mes)
+    {
+        return $this->select('asistencia.tipo_evento, date(asistencia.fechahora_registro) as fecha, time(asistencia.fechahora_registro) as hora, asistencia.firma_path')
+            ->join('empleado', 'asistencia.empleado_dni = empleado.dni', 'left')
+            ->where('empleado_dni', $dni)
+            ->where('month(fechahora_registro)', $mes)
+            ->where('year(fechahora_registro)', $anio)
+            ->orderBy('asistencia.fechahora_registro', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+    /**
      * Datos de cabecera de todos los trabajadores del mes actual
      */
     public function historialCabeceraTodos()
@@ -173,20 +188,19 @@ class AsistenciaModel extends Model
         $sql = "SELECT 
                     a.empleado_dni,
                     CONCAT(e.nombres, ' ', e.apellidos) AS nombre_trabajador,
-                    a.fechahora_registro
+                    a.fechahora_registro AS fecha_entrada
                 FROM asistencia a
-                INNER JOIN (
-                    SELECT 
-                        empleado_dni,
-                        MAX(fechahora_registro) AS ultima_fecha
-                    FROM asistencia
-                    GROUP BY empleado_dni
-                ) ult 
-                    ON a.empleado_dni = ult.empleado_dni
-                AND a.fechahora_registro = ult.ultima_fecha
                 INNER JOIN empleado e 
                     ON e.dni = a.empleado_dni
-                WHERE a.tipo_evento = 'entrada'";
+                WHERE a.tipo_evento = 'entrada'
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM asistencia s
+                    WHERE s.empleado_dni = a.empleado_dni
+                    AND s.tipo_evento = 'salida'
+                    AND s.fechahora_registro > a.fechahora_registro
+                )
+                ORDER BY a.fechahora_registro DESC";
         return $this->db->query($sql)->getResultArray();
     }
     /**
@@ -207,20 +221,27 @@ class AsistenciaModel extends Model
     {
         $fecha_inicio ??= date('Y-m-d 00:00:00');
         $fecha_fin ??= date('Y-m-d 23:59:59');
-
         $sql = "SELECT
-                SUM(tipo_evento = 'entrada') AS entradas,
-                SUM(tipo_evento = 'salida') AS salidas,
-                SUM(tipo_evento = 'entrada') - SUM(tipo_evento = 'salida') AS pendientes
-            FROM asistencia
-            WHERE fechahora_registro BETWEEN ? AND ?";
-
+                    SUM(ultimo_evento = 'entrada') AS ingresos,
+                    SUM(ultimo_evento = 'salida') AS salidas,
+                    SUM(ultimo_evento = 'entrada') AS pendientes
+                FROM (
+                    SELECT a.empleado_dni,
+                        a.tipo_evento AS ultimo_evento
+                    FROM asistencia a
+                    WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM asistencia x
+                        WHERE x.empleado_dni = a.empleado_dni
+                        AND x.fechahora_registro > a.fechahora_registro
+                    )
+                ) t";
         return $this->db->query($sql, [$fecha_inicio, $fecha_fin])->getRowArray();
     }
     /**
      * Horas trabajadas por empleado en el día
      */
-    public function getHorasTrabajadas($desde, $hasta)
+    public function getHorasTrabajadas()
     {
         $sql = "WITH eventos AS (
                 SELECT
@@ -286,6 +307,72 @@ class AsistenciaModel extends Model
                 AND fin > inicio
                 GROUP BY empleado_dni, fecha
                 ORDER BY empleado_dni, fecha";
-        return $this->db->query($sql, [$desde, $hasta])->getResultArray();
+        return $this->db->query($sql)->getResultArray();
+    }
+    /**
+     * Función para traer todas las jornadas de un mes, incluido entrada o salidas fuera del mes
+     *
+     * $data = [
+     *      'dni' => '78441258',
+     *      'inicioMes_fechahora' => '2026-01-10 00:00:00',
+     *      'finMes_fechahora => '2026-01-31 23:59:59'],
+     *      'inicioMes' => '2026-01-01',
+     *      'finMes' => '2026-01-31'
+     */
+    public function getJornadaCompleta($data)
+    {
+        $sql = "WITH jornadas AS (
+                    SELECT 
+                        e1.id AS jornada_id,
+                        e1.empleado_dni,
+                        e1.fechahora_registro AS entrada,
+                        (
+                            SELECT MIN(e2.fechahora_registro)
+                            FROM asistencia e2
+                            WHERE e2.empleado_dni = e1.empleado_dni
+                            AND e2.tipo_evento = 'salida'
+                            AND e2.fechahora_registro > e1.fechahora_registro
+                        ) AS salida
+                    FROM asistencia e1
+                    WHERE e1.tipo_evento = 'entrada'
+                    AND e1.empleado_dni = :dni:
+                    AND e1.fechahora_registro BETWEEN :inicioMes_fechahora: AND :finMes_fechahora:
+                ),
+
+                primer_salida_extra AS (
+                    -- Captura la entrada anterior si el primer registro del mes es salida
+                    SELECT a1.id AS jornada_id,
+                        a1.empleado_dni,
+                        a1.fechahora_registro AS entrada,
+                        a2.fechahora_registro AS salida
+                    FROM asistencia a2
+                    JOIN asistencia a1 ON a1.empleado_dni = a2.empleado_dni
+                    WHERE a2.empleado_dni = :dni:
+                    AND a2.tipo_evento = 'salida'
+                    AND a2.fechahora_registro = (
+                        SELECT MIN(fechahora_registro)
+                        FROM asistencia
+                        WHERE empleado_dni = :dni:
+                            AND fechahora_registro BETWEEN :inicioMes: AND :finMes:
+                    )
+                    AND a1.tipo_evento = 'entrada'
+                    AND a1.fechahora_registro < a2.fechahora_registro
+                    ORDER BY a1.fechahora_registro DESC
+                    LIMIT 1
+                )
+
+                SELECT jornada_id, empleado_dni, entrada, salida
+                FROM primer_salida_extra
+
+                UNION ALL
+
+                SELECT 
+                    j.jornada_id,
+                    j.empleado_dni,
+                    j.entrada,
+                    j.salida
+                FROM jornadas j
+                ORDER BY entrada;";
+        return $this->db->query($sql, $data)->getResultArray();
     }
 }
