@@ -359,7 +359,10 @@ function alertaAsistencia()
                             </td>
                             <td><?= $valor['tipo_evento'] ?></td>
                             <td>
-                                <button class="btn btn-primary btn-sm btn-ver-mapa" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasStart" aria-controls="offcanvasStart" data-lat="<?= $valor['latitud'] ?>" data-lon="<?= $valor['longitud'] ?>">
+                                <button class="btn btn-primary btn-sm btn-ver-mapa" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasStart" aria-controls="offcanvasStart"
+                                    data-info='<?= str_replace("'", "&#39;", $valor['dispositivo_origen']) ?>'
+                                    data-lat="<?= $valor['latitud'] ?>"
+                                    data-lon="<?= $valor['longitud'] ?>">
                                     Ver mapa
                                 </button>
                             </td>

@@ -1,4 +1,3 @@
-// let tablaReporte;
 $(document).ready(function () {
     tablaReporte = $('#reporteAsistencia').DataTable({
         dom: '<"top-controls d-flex flex-wrap justify-content-between mb-2"lB>' +
@@ -87,6 +86,9 @@ $(document).ready(function () {
         if (settings.nTable.id === 'reporteAsistencia') {
             return filtroAsistencia(data);
         }
+        if (settings.nTable.id === 'HorasjornadasTrabajadas') {
+            return filtroHorasTrabajadas(data);
+        }
 
         return true; // TODAS las demás tablas
     });
@@ -106,44 +108,43 @@ $(document).ready(function () {
 
     document.querySelectorAll('.btn-ver-mapa').forEach(button => {
         button.addEventListener('click', (event) => {
-            const lat = parseFloat(event.target.getAttribute('data-lat'));
-            const lon = parseFloat(event.target.getAttribute('data-lon'));
+            const lat = parseFloat(button.dataset.lat);
+            const lon = parseFloat(button.dataset.lon);
 
-            const dataInfo = event.target.getAttribute('data-info');
+            let dataInfo;
+            try {
+                dataInfo = JSON.parse(button.dataset.info);
+            } catch (e) {
+                console.error('Error decodificando o parseando Base64', e);
+                document.getElementById('device-info').innerHTML =
+                    '<p>No hay datos del dispositivo</p>';
+                return;
+            }
 
-            // Limpiar los elementos previos
+            // Limpiar elementos previos
             const mapElement = document.getElementById('map');
             const mapLinkElement = document.getElementById('map_link');
             const deviceInfoElement = document.getElementById('device-info');
             mapElement.innerHTML = '';
             mapLinkElement.innerHTML = '';
             deviceInfoElement.innerHTML = '';
-            // const offcanvas = new bootstrap.Offcanvas(document.getElementById('offcanvasBottom'));
-            // offcanvas.show();
 
-            // Validar y obtener el mapa si las coordenadas son válidas
+            // Mapa
             const mapImage = getMapImage(lat, lon);
-            if (!mapImage) {
-                deviceInfoElement.innerHTML = `<p><strong>Error:</strong> Las coordenadas no son válidas.</p>`;
-                return; // No continuar si hay un error con las coordenadas
+            if (mapImage) {
+                mapElement.appendChild(mapImage);
+                mapLinkElement.appendChild(getMapLink(lat, lon));
+            } else {
+                mapElement.innerHTML = `<p><strong>Error:</strong> Coordenadas no válidas.</p>`;
             }
 
-            // Agregar el mapa
-            mapElement.appendChild(mapImage);
-
-            // Validar y agregar el enlace de Google Maps
-            const mapLink = getMapLink(lat, lon);
-            mapLinkElement.appendChild(mapLink); // Colocarlo en el div adecuado
-
-            // Validar y mostrar los datos del dispositivo
-            const deviceInfo = getDeviceInfo(dataInfo);
-            if (!deviceInfo) {
-                deviceInfoElement.innerHTML = `<p><strong>Error:</strong> No se pudieron cargar los datos del dispositivo.</p>`;
-                return;
+            // Info del dispositivo
+            if (dataInfo) {
+                displayDeviceInfo(dataInfo, deviceInfoElement);
+            } else {
+                deviceInfoElement.innerHTML =
+                    `<p><strong>Información del dispositivo:</strong> No disponible.</p>`;
             }
-
-            // Mostrar la información del dispositivo
-            displayDeviceInfo(deviceInfo, deviceInfoElement);
         });
     });
 
@@ -173,34 +174,36 @@ $(document).ready(function () {
         return mapLink;
     }
 
-    // Función para obtener la información del dispositivo
-    function getDeviceInfo(dataInfo) {
-        if (!dataInfo) return null;
+    /**
+     * console.log('Type: ', deviceInfo.device.type);
+     * console.log('isTouch: ', deviceInfo.device.isTouch);
+     * console.log('isMobil: ', deviceInfo.device.isMobile);
+     * console.log('OS name: ', deviceInfo.os.name);
+     * console.log('OS platform: ', deviceInfo.os.platform);
+     * console.log('CPU: ', deviceInfo.architecture.cpu);
+     * console.log('Browser: ', deviceInfo.browser.name);
+     * console.log('Version: ', deviceInfo.browser.version);
+     * console.log('Engine: ', deviceInfo.browser.engine);
+     * console.log('Screen: ', deviceInfo.screen.width + 'x' + deviceInfo.screen.height);
+     * console.log('PixelRatio: ', deviceInfo.screen.pixelRatio);
+     * console.log('Network: ', deviceInfo.network.type);
+     */
 
-        try {
-            return JSON.parse(dataInfo); // Parsear a JSON
-        } catch (e) {
-            return null;
-        }
-    }
-
-    // Función para mostrar la información del dispositivo
-    function displayDeviceInfo(deviceInfo, deviceInfoElement) {
-        deviceInfoElement.innerHTML = `
+    function displayDeviceInfo(deviceInfo, el) {
+        el.innerHTML = `
         <h5>Información del dispositivo</h5>
         <ul>
-            <li><strong>Tipo de dispositivo:</strong> ${deviceInfo.device.type}</li>
-            <li><strong>Touch:</strong> ${deviceInfo.device.istouch ? 'Sí' : 'No'}</li>
-            <li><strong>Móvil:</strong> ${deviceInfo.device.ismobile ? 'Sí' : 'No'}</li>
-            <li><strong>Sistema operativo:</strong> ${deviceInfo.os.name} (${deviceInfo.os.version})</li>
-            <li><strong>Plataforma:</strong> ${deviceInfo.os.platform}</li>
-            <li><strong>Arquitectura del CPU:</strong> ${deviceInfo.architecture.cpu || 'Desconocido'}</li>
-            <li><strong>Navegador:</strong> ${deviceInfo.browser.name} (${deviceInfo.browser.version})</li>
-            <li><strong>Motor del navegador:</strong> ${deviceInfo.browser.engine}</li>
-            <li><strong>Ancho de pantalla:</strong> ${deviceInfo.screen.width} px</li>
-            <li><strong>Alto de pantalla:</strong> ${deviceInfo.screen.height} px</li>
-            <li><strong>Relación de píxeles:</strong> ${deviceInfo.screen.pixelratio}</li>
-            <li><strong>Tipo de red:</strong> ${deviceInfo.network.type}</li>
+            <li><strong>Tipo:</strong> ${deviceInfo.device?.type ?? 'N/D'}</li>
+            <li><strong>Touch:</strong> ${deviceInfo.device?.isTouch ? 'Sí' : 'No'}</li>
+            <li><strong>Móvil:</strong> ${deviceInfo.device?.isMobile ? 'Sí' : 'No'}</li>
+            <li><strong>SO:</strong> ${deviceInfo.os?.name ?? 'N/D'} (${deviceInfo.os?.version ?? 'N/D'})</li>
+            <li><strong>Plataforma:</strong> ${deviceInfo.os?.platform ?? 'N/D'}</li>
+            <li><strong>CPU:</strong> ${deviceInfo.architecture?.cpu || 'Desconocido'}</li>
+            <li><strong>Navegador:</strong> ${deviceInfo.browser?.name ?? 'N/D'} (${deviceInfo.browser?.version ?? 'N/D'})</li>
+            <li><strong>Motor:</strong> ${deviceInfo.browser?.engine ?? 'N/D'}</li>
+            <li><strong>Pantalla:</strong> ${deviceInfo.screen?.width ?? 'N/D'} × ${deviceInfo.screen?.height ?? 'N/D'}</li>
+            <li><strong>Pixel ratio:</strong> ${deviceInfo.screen?.pixelRatio ?? 'N/D'}</li>
+            <li><strong>Red:</strong> ${deviceInfo.network?.type ?? 'N/D'}</li>
         </ul>
     `;
     }
