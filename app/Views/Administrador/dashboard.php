@@ -75,7 +75,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title mb-0">
-                    <h4 class="m-0 me-2" style="text-align: center;">Horas trabajadas hoy</h4>
+                    <h4 class="m-0 me-2" style="text-align: center;">Horas trabajadas de hoy</h4>
                     <!-- <small class="text-muted">42.82k Total Sales</small> -->
                 </div>
             </div>

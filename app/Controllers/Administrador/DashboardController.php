@@ -67,7 +67,9 @@ class DashboardController extends BaseController
             'data' => $entradasalida
         ]);
     }
-
+    /**
+     * Vista principal de Dashboard
+     */
     public function index()
     {
         $db = $this->conectarDBEmpresa();
@@ -75,7 +77,7 @@ class DashboardController extends BaseController
         $asistencia = new AsistenciaModel();
         $asistencia->setDBConnection($db);
 
-        $activos = $asistencia->ActivosHoy();
+        $activos = $asistencia->getHorasTrabajadas();
         $data['horas'] = $activos;
 
         return view('Administrador/dashboard', $data);

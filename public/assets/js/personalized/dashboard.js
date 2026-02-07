@@ -5,7 +5,6 @@ $(document).ready(function () {
         const m = totalMin % 60;
         return `${h} h ${m} min`;
     }
-
     function inicioSemana(fecha = new Date()) {
         const d = new Date(fecha);
         const day = d.getDay() || 7;
@@ -13,7 +12,6 @@ $(document).ready(function () {
         return d.toISOString().slice(0, 10);
     }
     function resumenPorTrabajador(data) {
-        // const fechaHoy = new Date().toISOString().slice(0, 10);
         const hoy = new Date();
         const fechaHoy = hoy.getFullYear() + '-' +
             String(hoy.getMonth() + 1).padStart(2, '0') + '-' +
@@ -58,6 +56,7 @@ $(document).ready(function () {
         ajax: {
             url: '/dashboard/getHorasTrabajadasJSON',
             dataSrc: function (json) {
+                // console.log(json); Visualizar las horas trabajadas en JSON
                 return resumenPorTrabajador(json.data);
             }
         },
@@ -75,11 +74,12 @@ $(document).ready(function () {
             url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
         }
     });
-    // setInterval(function () {
-    //     tbl_HorasTrabajador.ajax.reload(null, false);
-    // }, 60000);
-
-    // Refresco automático a la hora exacta
+    setInterval(function () {
+        tbl_HorasTrabajador.ajax.reload(null, false);
+    }, 60000);
+    /**
+     * Refresco automático a la hora exacta
+     */
     function refrescarEnHoraExacta() {
         const ahora = new Date();
         const min = ahora.getMinutes();
@@ -91,7 +91,6 @@ $(document).ready(function () {
         }, msHastaProximaHora);
     }
     refrescarEnHoraExacta();
-
     /**
      * Tabla de actividad de trabajadores activos hoy
      */
@@ -165,7 +164,7 @@ $(document).ready(function () {
     });
     setInterval(function () {
         tbl_TrabajadoresActivos.ajax.reload(null, false);
-    }, 300000);
+    }, 60000);
     /**
      * Indicadores KPIs - activos, salidas, entradas, pendientes
      */

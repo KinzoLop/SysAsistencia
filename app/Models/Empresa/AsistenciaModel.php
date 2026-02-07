@@ -76,7 +76,7 @@ class AsistenciaModel extends Model
             ->get()
             ->getResultArray();
     }
-    /*************************************************************
+    /**
      * Registros (entrada y salida) del día actual de un empleado
      */
     public function registrosEmpleadoHoy(string $dni)
@@ -91,7 +91,7 @@ class AsistenciaModel extends Model
     }
     /**
      * Función para registrar un nuevo evento de asistencia
-     *************************************************************/
+     */
     public function registrarConFirma(array $data)
     {
         $sql = "INSERT INTO asistencia(empleado_dni, fechahora_registro, tipo_evento, firma_path, dispositivo_origen, latitud, longitud, precision_metros, observacion, user_created)
@@ -243,70 +243,213 @@ class AsistenciaModel extends Model
      */
     public function getHorasTrabajadas()
     {
-        $sql = "WITH eventos AS (
+        /**
+         * PRIMER CÓDIGO
+         * 
+         * $sql = "WITH eventos AS (
+         *           SELECT
+         *                empleado_dni,
+         *                fechahora_registro,
+         *                tipo_evento,
+         *                DATE(fechahora_registro) AS fecha,
+         *                LEAD(fechahora_registro) OVER (
+         *                    PARTITION BY empleado_dni
+         *                    ORDER BY fechahora_registro
+         *           ) AS siguiente_fecha,
+         *           LEAD(tipo_evento) OVER (
+         *               PARTITION BY empleado_dni
+         *               ORDER BY fechahora_registro
+         *           ) AS siguiente_evento,
+         *           ROW_NUMBER() OVER (
+         *                   PARTITION BY empleado_dni, DATE(fechahora_registro)
+         *                   ORDER BY fechahora_registro
+         *               ) AS orden_dia
+         *           FROM asistencia
+         *           ),
+         *           intervalos AS (
+         *               SELECT
+         *                   empleado_dni,
+         *                   fecha,
+         *                   CASE
+         *               WHEN tipo_evento = 'entrada'
+         *                   THEN fechahora_registro
+         *               WHEN tipo_evento = 'salida'
+         *                       AND orden_dia = 1
+         *                   THEN TIMESTAMP(fecha, '00:00:00')
+         *               END AS inicio,
+         *
+         *               CASE
+         *                   WHEN tipo_evento = 'entrada'
+         *                       AND siguiente_evento = 'salida'
+         *                       THEN LEAST(
+         *                          siguiente_fecha,
+         *                         TIMESTAMP(fecha, '23:59:59')
+         *                     )
+         * 
+         *                  WHEN tipo_evento = 'entrada'
+         *                      AND siguiente_evento IS NULL
+         *                      THEN LEAST(
+         *                          NOW(),
+         *                          TIMESTAMP(fecha, '23:59:59')
+         *                      )
+         *
+         *                  WHEN tipo_evento = 'salida'
+         *                      THEN fechahora_registro
+         *              END AS fin
+         *          FROM eventos
+         *          )
+         *          SELECT
+         *          empleado_dni,
+         *          concat(empleado.nombres, ' ', empleado.apellidos) as nombre_trabajador,
+         *          fecha,
+         *          ROUND(SUM(TIMESTAMPDIFF(SECOND, inicio, fin)) / 3600, 2) AS horas
+         *          FROM intervalos
+         *          LEFT JOIN empleado ON intervalos.empleado_dni = empleado.dni
+         *          WHERE inicio IS NOT NULL
+         *          AND fin IS NOT NULL
+         *          AND fin > inicio
+         *          GROUP BY empleado_dni, fecha
+         *          ORDER BY empleado_dni, fecha";
+         */
+        // SEGUNDO CÓDIGO
+        /**
+         *$sql = "WITH eventos AS (
+         *                SELECT
+         *                    empleado_dni,
+         *                    fechahora_registro,
+         *                    tipo_evento,
+         *                LEAD(fechahora_registro) OVER (
+         *                        PARTITION BY empleado_dni
+         *                        ORDER BY fechahora_registro
+         *                    ) AS siguiente_fecha,
+         *                    LEAD(tipo_evento) OVER (
+         *                            PARTITION BY empleado_dni
+         *                            ORDER BY fechahora_registro
+         *                        ) AS siguiente_evento
+         *                    FROM asistencia
+         *                ),
+         *                intervalos AS (
+         *                        SELECT
+         *                            empleado_dni,
+         *                            fechahora_registro AS entrada,
+         *                            CASE
+         *                                WHEN tipo_evento = 'entrada'
+         *                                    AND siguiente_evento = 'salida'
+         *                                THEN siguiente_fecha
+         *            
+         *                                WHEN tipo_evento = 'entrada'
+         *                                    AND siguiente_evento IS NULL
+         *                                THEN NOW()
+         *                            END AS salida
+         *                        FROM eventos
+         *                        WHERE tipo_evento = 'entrada'
+         *                    ),
+         *                    intervalos_por_dia AS (
+         *                            SELECT
+         *                                empleado_dni,
+         *                                DATE(dia) AS fecha,
+         *                
+         *                                GREATEST(entrada, dia) AS inicio,
+         *                                LEAST(salida, DATE_ADD(dia, INTERVAL 1 DAY)) AS fin
+         *                            FROM intervalos
+         *                            JOIN (
+         *                                    -- genera días desde la entrada hasta la salida
+         *                                    SELECT CURDATE() - INTERVAL n DAY AS dia
+         *                                    FROM (
+         *                                            SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL
+         *                                            SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL
+         *                                            SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL
+         *                                            SELECT 9 UNION ALL SELECT 10
+         *                                        ) d
+         *                                    ) dias
+         *                                    ON dia BETWEEN DATE(entrada) AND DATE(salida)
+         *                                )
+         *                                SELECT
+         *                                    i.empleado_dni,
+         *                                    CONCAT(e.nombres, ' ', e.apellidos) AS nombre_trabajador,
+         *                                    i.fecha,
+         *                                    ROUND(SUM(TIMESTAMPDIFF(SECOND, inicio, fin)) / 3600, 2) AS horas
+         *                                FROM intervalos_por_dia i
+         *                                LEFT JOIN empleado e ON e.dni = i.empleado_dni
+         *                                WHERE fin > inicio
+         *                                GROUP BY i.empleado_dni, i.fecha
+         *                                ORDER BY i.empleado_dni, i.fecha;";
+         */
+
+        // TERCER CÓDIGO
+        $sql = "WITH RECURSIVE eventos AS (
                 SELECT
-                    empleado_dni,
-                    fechahora_registro,
-                    tipo_evento,
-                    DATE(fechahora_registro) AS fecha,
-                    LEAD(fechahora_registro) OVER (
-                        PARTITION BY empleado_dni
-                        ORDER BY fechahora_registro
+                empleado_dni,
+                fechahora_registro,
+                tipo_evento,
+                LEAD(fechahora_registro) OVER (
+                    PARTITION BY empleado_dni
+                    ORDER BY fechahora_registro
                     ) AS siguiente_fecha,
                     LEAD(tipo_evento) OVER (
                         PARTITION BY empleado_dni
                         ORDER BY fechahora_registro
                     ) AS siguiente_evento,
                     ROW_NUMBER() OVER (
-                        PARTITION BY empleado_dni, DATE(fechahora_registro)
-                        ORDER BY fechahora_registro
-                    ) AS orden_dia
+                        PARTITION BY empleado_dni
+                        ORDER BY fechahora_registro DESC
+                    ) AS rn_ultimo
                 FROM asistencia
-                ),
-                intervalos AS (
+            ),
+            intervalos AS (
                 SELECT
                     empleado_dni,
-                    fecha,
-                    CASE
-                        WHEN tipo_evento = 'entrada'
-                            THEN fechahora_registro
-                        WHEN tipo_evento = 'salida'
-                                AND orden_dia = 1
-                            THEN TIMESTAMP(fecha, '00:00:00')
-                        END AS inicio,
-
+                    fechahora_registro AS entrada,
                     CASE
                         WHEN tipo_evento = 'entrada'
                             AND siguiente_evento = 'salida'
-                            THEN LEAST(
-                                siguiente_fecha,
-                                TIMESTAMP(fecha, '23:59:59')
-                            )
+                        THEN siguiente_fecha
 
                         WHEN tipo_evento = 'entrada'
-                            AND siguiente_evento IS NULL
-                            THEN LEAST(
-                                NOW(),
-                                TIMESTAMP(fecha, '23:59:59')
-                            )
-
-                        WHEN tipo_evento = 'salida'
-                            THEN fechahora_registro
-                    END AS fin
+                            AND rn_ultimo = 1
+                        THEN NOW()
+                    END AS salida
                 FROM eventos
-                )
+                WHERE tipo_evento = 'entrada'
+            ),
+            dias AS (
+                -- día inicial
                 SELECT
-                empleado_dni,
-                concat(empleado.nombres, ' ', empleado.apellidos) as nombre_trabajador,
-                fecha,
-                ROUND(SUM(TIMESTAMPDIFF(SECOND, inicio, fin)) / 3600, 2) AS horas
+                    empleado_dni,
+                    DATE(entrada) AS fecha,
+                    entrada,
+                    salida
                 FROM intervalos
-                LEFT JOIN empleado ON intervalos.empleado_dni = empleado.dni
-                WHERE inicio IS NOT NULL
-                AND fin IS NOT NULL
-                AND fin > inicio
-                GROUP BY empleado_dni, fecha
-                ORDER BY empleado_dni, fecha";
+
+                UNION ALL
+
+                -- días siguientes hasta la salida
+                SELECT
+                    d.empleado_dni,
+                    DATE_ADD(d.fecha, INTERVAL 1 DAY),
+                    d.entrada,
+                    d.salida
+                FROM dias d
+                WHERE DATE_ADD(d.fecha, INTERVAL 1 DAY) <= DATE(d.salida)
+            ),
+            intervalos_por_dia AS (
+                SELECT
+                    empleado_dni,
+                    fecha,
+                    GREATEST(entrada, fecha) AS inicio,
+                    LEAST(salida, DATE_ADD(fecha, INTERVAL 1 DAY)) AS fin
+                FROM dias
+            )
+            SELECT
+                i.empleado_dni,
+                CONCAT(e.nombres, ' ', e.apellidos) AS nombre_trabajador,
+                i.fecha,
+                ROUND(SUM(TIMESTAMPDIFF(SECOND, inicio, fin)) / 3600, 2) AS horas
+            FROM intervalos_por_dia i
+            LEFT JOIN empleado e ON e.dni = i.empleado_dni
+            WHERE fin > inicio
+            GROUP BY i.empleado_dni, i.fecha
+            ORDER BY i.empleado_dni, i.fecha;";
         return $this->db->query($sql)->getResultArray();
     }
     /**
