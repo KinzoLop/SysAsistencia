@@ -216,8 +216,8 @@ $(document).ready(function () {
                             datalabels: {
                                 color: '#fff',
                                 font: {
-                                    weight: 'bold',
-                                    size: 12
+                                    weight: '600',
+                                    size: 16
                                 },
                                 backgroundColor: (ctx) => ctx.dataset.backgroundColor[ctx.dataIndex],
                                 borderRadius: 4,
@@ -243,6 +243,10 @@ $(document).ready(function () {
     });
     function cargarTrabajadores(data) {
         const select = $('#filtrotrabajador_chathorastrabajadas');
+
+        select.empty();
+        select.append(`<option value="" selected>-- Todos los trabajadores --</option>`);
+
         const trabajadores = [...new Set(data.map(d => d.empleado_dni))];
 
         trabajadores.forEach(dni => {
@@ -253,48 +257,76 @@ $(document).ready(function () {
 
     $('#filtrotrabajador_chathorastrabajadas').on('change', renderChart);
 
-    function decimalAHorasMin(decimal) {
-        const totalMin = Math.round(Number(decimal) * 60);
-        const h = Math.floor(totalMin / 60);
-        const m = totalMin % 60;
-        return `${h}h ${m}m`;
-    }
-    function renderChart() {
-        const dni = $('#filtrotrabajador_chathorastrabajadas').val();
-        const datos = dataGlobal.filter(d => d.empleado_dni == dni);
-
-        // Obtener lunes y domingo de la semana en curso
+    function getSemanaActual() {
         const hoy = new Date();
-        const diaHoy = hoy.getDay() || 7; // Domingo = 7
+        const diaHoy = hoy.getDay() || 7; // domingo = 7
+
         const lunes = new Date(hoy);
         lunes.setDate(hoy.getDate() - diaHoy + 1);
         lunes.setHours(0, 0, 0, 0);
+
         const domingo = new Date(lunes);
         domingo.setDate(lunes.getDate() + 6);
 
-        // Inicializamos array de horas y labels
+        return { lunes, domingo };
+    }
+    function obtenerHorasSemana(datosTrabajador, lunes, domingo) {
         const horas = Array(7).fill(0);
-        const labels = [];
 
-        for (let i = 0; i < 7; i++) {
-            const dia = new Date(lunes);
-            dia.setDate(lunes.getDate() + i);
-            const diaStr = `${dia.getDate().toString().padStart(2, '0')}/${(dia.getMonth() + 1).toString().padStart(2, '0')}`;
-            labels.push(diaStr);
-        }
-        // Llenar horas según la fecha
-        datos.forEach(d => {
-            // Convertir string a fecha local sin ajustar zona horaria
+        datosTrabajador.forEach(d => {
             const [y, m, day] = d.fecha.split('-').map(Number);
-            const fechaRegistro = new Date(y, m - 1, day);
-            if (fechaRegistro >= lunes && fechaRegistro <= domingo) {
-                const diffDias = Math.floor((fechaRegistro - lunes) / (1000 * 60 * 60 * 24));
+            const fecha = new Date(y, m - 1, day);
+
+            if (fecha >= lunes && fecha <= domingo) {
+                const diffDias = Math.floor((fecha - lunes) / (1000 * 60 * 60 * 24));
                 horas[diffDias] = Number(d.horas);
             }
         });
 
-        // Convertir a horas:minutos para tooltip
-        const horasTooltip = horas.map(decimalAHorasMin);
+        return horas;
+    }
+
+    function colorPorIndice(index, total) {
+        const hue = Math.round((360 / total) * index);
+        return `hsl(${hue}, 70%, 50%)`;
+    }
+
+    function renderChart() {
+        const dniSeleccionado = $('#filtrotrabajador_chathorastrabajadas').val();
+        const { lunes, domingo } = getSemanaActual();
+
+        // Labels (Lun → Dom)
+        const labels = [];
+        for (let i = 0; i < 7; i++) {
+            const dia = new Date(lunes);
+            dia.setDate(lunes.getDate() + i);
+            labels.push(
+                `${dia.getDate().toString().padStart(2, '0')}/${(dia.getMonth() + 1)
+                    .toString()
+                    .padStart(2, '0')}`
+            );
+        }
+
+        // Agrupar por trabajador
+        const trabajadores = [...new Set(dataGlobal.map(d => d.empleado_dni))];
+
+        const datasets = trabajadores
+            .filter(dni => !dniSeleccionado || dni == dniSeleccionado)
+            .map((dni, index) => {
+                const datosTrabajador = dataGlobal.filter(d => d.empleado_dni == dni);
+                const horas = obtenerHorasSemana(datosTrabajador, lunes, domingo);
+                const color = colorPorIndice(index, trabajadores.length);
+
+                return {
+                    label: datosTrabajador[0].nombre_trabajador,
+                    data: horas,
+                    borderColor: color,
+                    backgroundColor: color + '55',
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 4
+                };
+            });
 
         if (chartHorasSemana) chartHorasSemana.destroy();
 
@@ -302,33 +334,53 @@ $(document).ready(function () {
             type: 'line',
             data: {
                 labels,
-                datasets: [{
-                    label: 'Horas trabajadas',
-                    data: horas,
-                    borderColor: '#007bff',
-                    backgroundColor: 'rgba(0,123,255,0.3)',
-                    tension: 0.3,
-                    fill: true,
-                    pointRadius: 5,
-                    pointBackgroundColor: '#007bff'
-                }]
+                datasets
             },
             options: {
                 responsive: true,
                 plugins: {
-                    legend: { display: true },
+                    legend: {
+                        position: 'bottom',
+                        align: 'start',
+                        labels: {
+                            usePointStyle: true,          // 🔹 necesario
+                            pointStyle: 'rect',           // 🔹 cuadrado
+                            boxWidth: 14,                 // 🔹 tamaño del cuadro
+                            boxHeight: 14,
+                            padding: 20,                  // 🔹 espacio entre items
+                            font: {
+                                size: 14,        // 🔹 tamaño de la fuente
+                                weight: '500',   // opcional: grosor
+                                family: 'Arial'  // opcional: tipo de letra
+                            },
+                            generateLabels(chart) {
+                                return chart.data.datasets.map((dataset, i) => {
+                                    const visible = chart.isDatasetVisible(i);
+
+                                    return {
+                                        text: dataset.label,
+                                        fillStyle: dataset.borderColor, // 🔹 mismo color
+                                        strokeStyle: dataset.borderColor,
+                                        lineWidth: 2,
+                                        hidden: !visible,
+                                        datasetIndex: i,
+                                        pointStyle: 'rect'               // 🔹 CLAVE
+                                    };
+                                });
+                            }
+                        }
+                    },
                     tooltip: {
                         callbacks: {
-                            label: function (context) {
-                                // return decimalAHorasMin(context.raw);
-                                const index = context.dataIndex;
-                                return `Horas: ${horasTooltip[index]}`;
-                            }
+                            label: ctx => `${ctx.dataset.label}: ${decimalAHorasMin(ctx.raw)}`
                         }
                     }
                 },
                 scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Horas' } }
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Horas' }
+                    }
                 }
             }
         });

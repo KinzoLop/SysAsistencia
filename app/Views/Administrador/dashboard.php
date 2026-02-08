@@ -22,7 +22,7 @@
     </div>
     <div class="col-md-6 col-lg-6 mb-4">
         <div class="row">
-            <div class="col-xl-3 col-md-6 col-sm-3 col-6 mb-4">
+            <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
                         <span class="fw-semibold d-block mb-1" style="text-align: center;">Activos</span>
@@ -31,7 +31,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-3 col-md-6 col-sm-3 col-6 mb-4">
+            <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
                         <span class="fw-semibold d-block mb-1" style="text-align: center;">Ingresos</span>
@@ -41,7 +41,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-3 col-md-6 col-sm-3 col-6 mb-4">
+            <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
                         <span class="fw-semibold d-block mb-1" style="text-align: center;">Salidas</span>
@@ -51,7 +51,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-xl-3 col-md-6 col-sm-3 col-6 mb-4">
+            <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
                         <span class="fw-semibold d-block mb-1" style="text-align: center;">Pendientes</span>
@@ -71,7 +71,7 @@
     </div>
 </div>
 <div class="row">
-    <div class="col-xs-12 col-md-12 col-lg-6 col-xl-6 mb-4">
+    <div class="col-xs-12 col-md-12 col-lg-9 col-xl-6 mb-4">
         <div class="card">
             <div class="card-header">
                 <div class="card-title mb-0">
@@ -84,7 +84,7 @@
             </div>
         </div>
     </div>
-    <div class="col-xs-12 col-md-12 col-lg-6 col-xl-6 mb-4">
+    <div class="col-xs-12 col-md-12 col-lg-12 col-xl-12 mb-4">
         <div class="card">
             <div class="card-header">
                 <h4 class="card-title p-0 m-0" style="text-align: center;">Horas trabajadas de la semana en curso</h4>
@@ -98,7 +98,7 @@
             </div> -->
             <div class="card-header">
                 <select name="filtrotrabajador_chathorastrabajadas" id="filtrotrabajador_chathorastrabajadas" class="form-select">
-                    <option value="" selected hidden>-- Seleccionar --</option>
+                    <!-- <option value="" selected hidden>-- Seleccionar --</option> -->
                 </select>
             </div>
             <div class="card-body w-100">
