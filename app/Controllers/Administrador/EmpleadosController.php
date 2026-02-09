@@ -273,7 +273,7 @@ class EmpleadosController extends BaseController
             'asistencia' => $asistencia,
             'areas' => $listaArea,
             'empleados' => $listaEmpleados,
-            'empleadosExport' => $listaEmpleadosExport
+            'empleadosExport' => $listaEmpleados,
         ]);
     }
     /**

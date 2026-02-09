@@ -22,7 +22,7 @@ function alertaAsistencia()
                             <input class="form-control" list="datalistOptions" id="asistencia_nombre" placeholder="Escriba para buscar...">
                             <datalist id="datalistOptions">
                                 <?php foreach ($empleados as $empleado): ?>
-                                    <option value="<?= $empleado['nombre'] ?>"></option>
+                                    <option value="<?= $empleado['nombre_completo'] ?>"></option>
                                 <?php endforeach; ?>
                             </datalist>
                         </div>

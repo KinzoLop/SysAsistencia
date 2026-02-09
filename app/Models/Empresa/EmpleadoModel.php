@@ -113,8 +113,10 @@ class EmpleadoModel extends Model
      */
     public function selectTrabajador()
     {
-        return $this->select('dni, CONCAT(nombres, " ", apellidos) as nombre')
+        return $this->select('dni, CONCAT(nombres, " ", apellidos) as nombre_completo')
             ->where('estado', 1)
+            ->where('nickname IS NOT NULL', null, false)
+            ->where('deleted_at IS NULL', null, false)
             ->get()
             ->getResultArray();
     }
