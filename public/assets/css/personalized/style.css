@@ -114,3 +114,8 @@
 .tooltip-left:hover .tooltip-box {
     transform: translateY(-50%) translateX(0);
 }
+
+.fila-boton-align {
+    display: flex;
+    justify-content: end;
+}

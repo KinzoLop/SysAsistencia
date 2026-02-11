@@ -86,9 +86,9 @@ $(document).ready(function () {
         if (settings.nTable.id === 'reporteAsistencia') {
             return filtroAsistencia(data);
         }
-        if (settings.nTable.id === 'HorasjornadasTrabajadas') {
-            return filtroHorasTrabajadas(data);
-        }
+        // if (settings.nTable.id === 'tbl_jornadasTrabajadas') {
+        //     return filtroHorasTrabajadas(data);
+        // }
 
         return true; // TODAS las demás tablas
     });

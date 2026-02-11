@@ -45,7 +45,7 @@
         </li>
         <!-- Reportes -->
         <!-- <li class="menu-item active open"> -->
-        <li class="menu-item <?= uri_string() == 'Portal/asistencias' ? "active open" : "" ?>">
+        <li class="menu-item <?= (uri_string() == 'Portal/asistencias' || uri_string() == 'Portal/jornadas') ? "active open" : "" ?>">
             <a href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-detail"></i>
                 <div data-i18n="User interface">Reportes</div>
@@ -57,11 +57,12 @@
                         <div data-i18n="Without menu">Asistencia</div>
                     </a>
                 </li>
-                <!-- <li class="menu-item">
-                    <a href="layouts-without-navbar.html" class="menu-link">
-                        <div data-i18n="Without navbar">Without navbar</div>
+                <li class="menu-item <?= uri_string() == 'Portal/jornadas' ? "active" : "" ?>">
+                    <a href="<?= empresa_url('Portal/jornadas') ?>" class="menu-link">
+                        <div data-i18n="Without navbar">Horas Trabajadas</div>
                     </a>
                 </li>
+                <!--
                 <li class="menu-item">
                     <a href="layouts-container.html" class="menu-link">
                         <div data-i18n="Container">Container</div>
@@ -89,7 +90,8 @@
         <!-- Usuarios -->
         <li class="menu-item <?= uri_string() == 'Portal/usuarios' ? "active" : "" ?>">
             <a href="<?= empresa_url('Portal/usuarios') ?>" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-group"></i>
+                <!-- <i class="menu-icon tf-icons bx bx-group"></i> -->
+                <i class='menu-icon tf-icons bx bx-user-circle'></i>
                 <div data-i18n="Basic">Usuarios</div>
             </a>
         </li>

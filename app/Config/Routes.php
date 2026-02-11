@@ -67,3 +67,4 @@ $routes->get('asistencia/aniosPorTrabajador/(:any)', 'Administrador\ReportesCont
 $routes->get('dashboard/getHorasTrabajadasJSON', 'Administrador\DashboardController::getHorasTrabajadasJSON');
 $routes->get('dashboard/getActivosJSON', 'Administrador\DashboardController::getActivosHoyJSON');
 $routes->get('dashboard/entradasSalidasJSON', 'Administrador\DashboardController::getEntradasSalidasJSON');
+$routes->post('jornadas/getJornadasPeriodoJSON', 'Administrador\JornadasController::getJornadasJSON');

@@ -205,6 +205,7 @@
 
     <script src="<?= empresa_url('assets/js/personalized/portal_script.js') ?>"></script>
     <script src="<?= empresa_url('assets/js/personalized/dashboard.js') ?>"></script>
+    <script src="<?= empresa_url('assets/js/personalized/jornadas.js') ?>"></script>
 
 </body>
 
