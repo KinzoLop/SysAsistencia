@@ -106,7 +106,7 @@ $(document).ready(function () {
             { data: 'nombre_trabajador', title: 'Trabajador' },
             {
                 data: null,
-                title: 'Estado',
+                title: 'Situación',
                 orderable: false,
                 className: 'text-center',
                 render: function () {
@@ -115,7 +115,7 @@ $(document).ready(function () {
             },
             {
                 data: 'fecha_entrada',
-                title: 'Entrada',
+                title: 'Hora de entrada',
                 render: function (data) {
 
                     if (!data) return '';
@@ -188,9 +188,9 @@ $(document).ready(function () {
                 new Chart(ctx, {
                     type: 'doughnut',
                     data: {
-                        labels: ['Entradas', 'Salidas', 'Pendientes', 'Activos'],
+                        labels: ['Entradas', 'Salidas', 'Pendientes'],
                         datasets: [{
-                            data: [entradas, salidas, pendientes, activos],
+                            data: [entradas, salidas, pendientes],
                             backgroundColor: ['#007bff', '#ffc107', '#dc3545', '#28a745'],
                             borderColor: ['#0056b3', '#b38600', '#a71d2a', '#1c7b2e'],
                             borderWidth: 2

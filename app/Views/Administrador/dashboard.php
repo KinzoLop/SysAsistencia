@@ -4,15 +4,15 @@
     <div class="col-md-6 col-lg-6 mb-4">
         <div class="card h-100">
             <div class="card-header">
-                <h4 class="card-title" style="text-align: center;">Trabajadores en actividad</h4>
-                <h6 class="card-subtitle text-muted" style="text-align: center;">Colores según el tiempo transcurrido desde el registro de entrada</h6>
+                <h4 class="card-title" style="text-align: center;">Trabajadores actualmente en turno</h4>
+                <h6 class="card-subtitle text-muted" style="text-align: center;">El color indica cuánto tiempo ha pasado desde que registraron su entrada.</h6>
             </div>
             <div class="card-header pt-0">
-                <div class="d-flex gap-4" style="justify-content: center;">
+                <div class="d-flex gap-4" style="justify-content: center;flex-wrap: wrap;">
                     <span class="badge bg-success">Hoy</span>
                     <span class="badge bg-warning">Ayer</span>
                     <span class="badge bg-info">Hace 2–3 días</span>
-                    <span class="badge bg-danger">+3 días</span>
+                    <span class="badge bg-danger">Más de 3 días</span>
                 </div>
             </div>
             <div class="card-body">
@@ -25,7 +25,7 @@
             <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
-                        <span class="fw-semibold d-block mb-1" style="text-align: center;">Activos</span>
+                        <span class="fw-semibold d-block mb-1" style="text-align: center;">Usuarios activos</span>
                         <h3 id="kpi-activos" class="card-title mb-2" style="text-align: center;">0</h3>
                         <small class="text-success fw-semibold"><i class="bx bx-up-arrow-alt"></i></small>
                     </div>
@@ -34,9 +34,8 @@
             <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
-                        <span class="fw-semibold d-block mb-1" style="text-align: center;">Ingresos</span>
+                        <span class="fw-semibold d-block mb-1" style="text-align: center;">Entradas hoy</span>
                         <h3 id="kpi-entradas" class="card-title text-nowrap mb-2" style="text-align: center;">0</h3>
-                        <!-- <small class="text-success fw-semibold"><i class="bx bx-up-arrow-alt"></i></small> -->
                         <small class="text-success fw-semibold"><i class="bx bx-arrow-to-top"></i></small>
                     </div>
                 </div>
@@ -44,9 +43,8 @@
             <div class="col-xl-6 col-md-6 col-sm-3 col-6 mb-4">
                 <div class="card">
                     <div class="card-body p-1">
-                        <span class="fw-semibold d-block mb-1" style="text-align: center;">Salidas</span>
+                        <span class="fw-semibold d-block mb-1" style="text-align: center;">Salidas hoy</span>
                         <h3 id="kpi-salidas" class="card-title text-nowrap mb-2" style="text-align: center;">0</h3>
-                        <!-- <small class="text-danger fw-semibold"><i class="bx bx-down-arrow-alt"></i></small> -->
                         <small class="text-danger fw-semibold"><i class="bx bx-arrow-to-bottom"></i></small>
                     </div>
                 </div>
@@ -75,8 +73,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title mb-0">
-                    <h4 class="m-0 me-2" style="text-align: center;">Horas trabajadas de hoy</h4>
-                    <!-- <small class="text-muted">42.82k Total Sales</small> -->
+                    <h4 class="m-0 me-2" style="text-align: center;">Resumen de horas - hoy</h4>
                 </div>
             </div>
             <div class="card-body">
@@ -87,7 +84,7 @@
     <div class="col-xs-12 col-md-12 col-lg-12 col-xl-12 mb-4">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title p-0 m-0" style="text-align: center;">Horas trabajadas de la semana en curso</h4>
+                <h4 class="card-title p-0 m-0" style="text-align: center;">Horas trabajadas esta semana</h4>
             </div>
             <!-- <div class="card-header py-0">
                 <div class="d-flex justify-content-between align-items-center">
@@ -97,6 +94,7 @@
                 </div>
             </div> -->
             <div class="card-header">
+                <label for="filtrotrabajador_chathorastrabajadas" class="form-label">Ver horas de:</label>
                 <select name="filtrotrabajador_chathorastrabajadas" id="filtrotrabajador_chathorastrabajadas" class="form-select">
                     <!-- <option value="" selected hidden>-- Seleccionar --</option> -->
                 </select>
