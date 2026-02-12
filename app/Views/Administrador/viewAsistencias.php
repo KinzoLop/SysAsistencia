@@ -7,12 +7,10 @@ function alertaAsistencia()
 }
 ?>
 <?= $this->section('contenido') ?>
-<h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Historial /</span> Asistencia</h4>
+<h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Reportes /</span> Asistencias</h4>
 <div class="card" id="alertaAsistencia" data-tipo="<?= alertaAsistencia()['tipo'] ?>" data-mensaje="<?= alertaAsistencia()['mensaje'] ?>">
-    <div class="card-header">
-        <h5>Filtros de búsqueda</h5>
-    </div>
     <div class="card-body">
+        <h5 class="card-title">Filtros de busqueda</h5>
         <div class="row">
             <div class="col-12">
                 <form action="<?= empresa_url('asistencia/exportar') ?>" method="get">
