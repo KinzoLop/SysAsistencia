@@ -109,9 +109,7 @@
                             <!-- User -->
                             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                                    <div class="avatar avatar-online">
-                                        <img src="<?= empresa_url('assets/img/personalized/avatar_1.jpg') ?>" alt="avatar_1.jpg" class="w-px-40 h-auto rounded-circle" style="border: 1px solid black">
-                                    </div>
+                                    <i class="bx bx-menu bx-sm"></i>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
@@ -166,47 +164,52 @@
                                         Seleccione ENTRADA o SALIDA
                                     </div>
                                     <div class="d-grid gap-2">
-                                        <div id="entrada" class="d-flex">
-                                            <button id="btn_entrada" type="button" class="btn btn-primary w-50" <?= !isset($date_entrada) ? '' : 'disabled' ?>>
-                                                🕘 ENTRADA
-                                            </button>
-                                            <span id="span_entrada" class="w-50" style="align-self: center;text-align: right;font-size: 0.95rem;font-weight: 500;">
-                                                <?= isset($date_entrada) ? (new DateTime($date_entrada))->format('d/m/Y, h:i a') : '— — : — —' ?>
-                                            </span>
-                                        </div>
-                                        <div id="salida" class="d-flex">
-                                            <button id="btn_salida" type="button" class="btn btn-danger w-50" <?= !isset($date_entrada) ? 'disabled' : (!isset($date_salida) ? '' : 'disabled') ?>>
-                                                🕘 SALIDA
-                                            </button>
-                                            <span id="span_salida" class="w-50" style="align-self: center;text-align: right;font-size: 0.95rem;font-weight: 500;">
-                                                <?= isset($date_salida) ? (new DateTime($date_salida))->format('d/m/Y, h:i a') : '— — : — —' ?>
-                                            </span>
-                                        </div>
+                                        <?php if (!isset($date_entrada)): ?>
+                                            <div id="entrada" class="d-flex">
+                                                <button id="btn_entrada" type="button" class="btn btn-primary w-50" <?= !isset($date_entrada) ? '' : 'disabled' ?>>
+                                                    🕘 ENTRADA
+                                                </button>
+                                                <span id="span_entrada" class="w-50" style="align-self: center;text-align: right;font-size: 0.95rem;font-weight: 500;">
+                                                    <?= isset($date_entrada) ? (new DateTime($date_entrada))->format('d/m/Y, h:i a') : '— — : — —' ?>
+                                                </span>
+                                            </div>
+                                        <?php else: ?>
+                                            <div id="salida" class="d-flex">
+                                                <button id="btn_salida" type="button" class="btn btn-danger w-50" <?= !isset($date_entrada) ? 'disabled' : (!isset($date_salida) ? '' : 'disabled') ?>>
+                                                    🕘 SALIDA
+                                                </button>
+                                                <span id="span_salida" class="w-50" style="align-self: center;text-align: right;font-size: 0.95rem;font-weight: 500;">
+                                                    <?= isset($date_salida) ? (new DateTime($date_salida))->format('d/m/Y, h:i a') : '— — : — —' ?>
+                                                </span>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </form>
                             </div>
                         </div>
-                        <div class="card mb-3">
-                            <div class="card-header">
-                                <h4>✍️ Firma del trabajador <span class="text-danger">*</span></h4>
-                                <small class="text-danger">
-                                    Obligatoria para registrar la salida
-                                </small>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    <canvas id="signature-pad" class="<?= !isset($date_entrada) ? 'firma-bloqueada' : '' ?>"></canvas>
-                                    <small class="text-muted" style="display: flex;justify-content: center;">
-                                        Firme dentro del recuadro
+                        <?php if (isset($date_entrada)): ?>
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h4>✍️ Firma del trabajador <span class="text-danger">*</span></h4>
+                                    <small class="text-danger">
+                                        Obligatoria para registrar la salida
                                     </small>
                                 </div>
-                                <div class="d-grid gap-2 mb-3">
-                                    <button type="button" id="btn_limpiarFirma" class="btn btn-outline-secondary" onclick="limpiarFirma()" <?= !isset($date_entrada) ? 'disabled' : '' ?>>
-                                        Limpiar firma
-                                    </button>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <canvas id="signature-pad" class="<?= !isset($date_entrada) ? 'firma-bloqueada' : '' ?>"></canvas>
+                                        <small class="text-muted" style="display: flex;justify-content: center;">
+                                            Firme dentro del recuadro
+                                        </small>
+                                    </div>
+                                    <div class="d-grid gap-2 mb-3">
+                                        <button type="button" id="btn_limpiarFirma" class="btn btn-outline-secondary" onclick="limpiarFirma()" <?= !isset($date_entrada) ? 'disabled' : '' ?>>
+                                            Limpiar firma
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        <?php endif; ?>
                     </div>
                     <!-- / Content -->
                     <div class="content-backdrop fade"></div>
